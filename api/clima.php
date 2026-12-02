@@ -10,7 +10,7 @@ require_once __DIR__ . '/../config/database.php';
 // Cabecera JSON
 header('Content-Type: application/json; charset=utf-8');
 
-$apiKey = '94b3301adb254c201b7b9d7e133fe79f';
+$apiKey = require __DIR__ . '/../config/weather.php';
 $city = isset($_GET['city']) ? trim($_GET['city']) : 'Ciudad de México';
 $lat  = isset($_GET['lat']) && is_numeric($_GET['lat']) ? (float)$_GET['lat'] : null;
 $lon  = isset($_GET['lon']) && is_numeric($_GET['lon']) ? (float)$_GET['lon'] : null;
@@ -30,7 +30,7 @@ $rawResponse = null;
 $httpCode = 0;
 $curlError = null;
 
-if (function_exists('curl_init')) {
+if ($apiKey !== '' && function_exists('curl_init')) {
     $ch = curl_init($apiUrl);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_TIMEOUT, 6);

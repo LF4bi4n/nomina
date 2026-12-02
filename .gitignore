@@ -8,6 +8,7 @@ vendor/
 # Entorno y credenciales locales
 .env
 .env.local
+/config/weather.local.php
 
 # IDEs y Editores
 .vscode/

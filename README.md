@@ -149,6 +149,14 @@ nomina/
 
 ---
 
+## Monitoreo y pruebas de peticiones
+
+- Inicia el panel de monitoreo desde `health-dashboard` con `npm start`. En NóminaPay, abre **Control y sistema → Estado de los servicios** como administrador.
+- En **Control y sistema → Pruebas de peticiones**, el administrador puede comparar la ejecución secuencial con una cola de hasta cinco peticiones simultáneas y simular errores sin modificar datos de nómina.
+- Para consultar clima en vivo, configura `OPENWEATHERMAP_API_KEY` en el entorno de PHP. En XAMPP también puedes crear `config/weather.local.php` con `<?php return 'tu_clave';`. El archivo local se excluye de Git.
+
+---
+
 ## Autor
 
 - **LF4bi4n** - [Perfil de GitHub](https://github.com/LF4bi4n)

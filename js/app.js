@@ -10,6 +10,7 @@
 // Estado global reactivo de la aplicación
 const AppState = {
     currentUser: null,
+    empleadosCargados: false,
     empleados: [],
     nominas: [],
     currentNominaId: null,
@@ -20,6 +21,50 @@ const AppState = {
     clockInterval: null,
     currentGpsCoords: null
 };
+
+const roleLabels = {
+    ADMIN: 'Administración',
+    RH: 'Recursos humanos',
+    AUDITOR: 'Auditoría',
+    EMPLEADO: 'Empleado'
+};
+
+const navigationGroups = [
+    {
+        label: 'Equipo',
+        items: [
+            { id: 'paneEmpleados', icon: 'bi-people', label: 'Personal', roles: ['ADMIN', 'RH'] },
+            { id: 'paneIncidencias', icon: 'bi-calendar-check', label: 'Asistencias', roles: ['ADMIN', 'RH'] },
+            { id: 'paneNotificaciones', icon: 'bi-megaphone', label: 'Comunicados', roles: ['ADMIN', 'RH'] }
+        ]
+    },
+    {
+        label: 'Pagos y comprobantes',
+        items: [
+            { id: 'paneCalculo', icon: 'bi-calculator', label: 'Nómina', roles: ['ADMIN', 'RH', 'AUDITOR'] },
+            { id: 'paneDispersion', icon: 'bi-bank', label: 'Dispersión bancaria', roles: ['ADMIN', 'RH', 'AUDITOR'] },
+            { id: 'paneFacturacion', icon: 'bi-receipt', label: 'Facturación', roles: ['ADMIN', 'RH', 'AUDITOR'] }
+        ]
+    },
+    {
+        label: 'Control y sistema',
+        items: [
+            { id: 'paneAuditoria', icon: 'bi-shield-check', label: 'Auditoría', roles: ['ADMIN', 'AUDITOR'] },
+            { id: 'paneGraphQL', icon: 'bi-braces', label: 'GraphQL y eventos', roles: ['ADMIN', 'RH', 'AUDITOR'] },
+            { id: 'paneHealthStatus', icon: 'bi-activity', label: 'Estado de los servicios', roles: ['ADMIN'] },
+            { id: 'panePruebaPeticiones', icon: 'bi-lightning-charge', label: 'Pruebas de peticiones', roles: ['ADMIN'] }
+        ]
+    },
+    {
+        label: 'Mi portal',
+        items: [
+            { id: 'paneMiAsistencia', icon: 'bi-clock', label: 'Mi asistencia', roles: ['EMPLEADO'] },
+            { id: 'paneMisRecibos', icon: 'bi-receipt', label: 'Mis recibos', roles: ['EMPLEADO'] },
+            { id: 'paneMiExpediente', icon: 'bi-person-vcard', label: 'Mi expediente', roles: ['EMPLEADO'] },
+            { id: 'paneMiClima', icon: 'bi-cloud-sun', label: 'Clima', roles: ['EMPLEADO'] }
+        ]
+    }
+];
 
 // ========================================================
 // 1. INICIALIZACIÓN Y CONFIGURACIÓN DE EVENTOS
@@ -34,9 +79,6 @@ document.addEventListener('DOMContentLoaded', () => {
  */
 async function initApp() {
     startDigitalClock();
-    loadClimaWidget(); // Inicializa widget y píldora de clima (OpenWeatherMap)
-    loadMembresiaData(); // Carga nivel de membresía (Bronce, Plata, Oro)
-    loadBilleteraCoinsData(); // Inicializa saldo de NóminaCoins 🪙
 
     try {
         const res = await fetch('api/auth.php', { method: 'GET' });
@@ -85,13 +127,11 @@ function setupEventListeners() {
         togglePassBtn.addEventListener('click', () => {
             const passInput = document.getElementById('loginPassword');
             const icon = togglePassBtn.querySelector('i');
-            if (passInput.type === 'password') {
-                passInput.type = 'text';
-                icon.className = 'bi bi-eye-slash';
-            } else {
-                passInput.type = 'password';
-                icon.className = 'bi bi-eye';
-            }
+            const showPassword = passInput.type === 'password';
+            passInput.type = showPassword ? 'text' : 'password';
+            icon.className = showPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+            togglePassBtn.setAttribute('aria-pressed', showPassword);
+            togglePassBtn.setAttribute('aria-label', showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
         });
     }
 
@@ -198,7 +238,7 @@ function setupEventListeners() {
     const btnAbrirDispersion = document.getElementById('btnAbrirDispersion');
     if (btnAbrirDispersion) {
         btnAbrirDispersion.addEventListener('click', () => {
-            switchAdminTab('paneDispersion');
+            switchView('paneDispersion', true);
         });
     }
 
@@ -244,6 +284,16 @@ function setupEventListeners() {
         btnMarcarTodasLeidas.addEventListener('click', marcarTodasNotificacionesLeidas);
     }
 
+    const btnRetryHealthEmbed = document.getElementById('btnRetryHealthEmbed');
+    if (btnRetryHealthEmbed) {
+        btnRetryHealthEmbed.addEventListener('click', () => loadHealthDashboardEmbed(true));
+    }
+
+    const btnRetryHealthOffline = document.getElementById('btnRetryHealthOffline');
+    if (btnRetryHealthOffline) {
+        btnRetryHealthOffline.addEventListener('click', () => loadHealthDashboardEmbed(true));
+    }
+
     // 17. Botón Recargar Logs de Auditoría
     const btnRecargarLogs = document.getElementById('btnRecargarLogs');
     if (btnRecargarLogs) {
@@ -282,20 +332,8 @@ function setupEventListeners() {
         });
     }
 
-    // 21. Búsqueda rápida de empleados en tabla
-    const searchEmpleadoInput = document.getElementById('searchEmpleadoInput');
-    if (searchEmpleadoInput) {
-        searchEmpleadoInput.addEventListener('input', (e) => {
-            const query = e.target.value.toLowerCase().trim();
-            const filtered = AppState.empleados.filter(emp => 
-                emp.nombre.toLowerCase().includes(query) || 
-                emp.puesto.toLowerCase().includes(query) || 
-                emp.rfc.toLowerCase().includes(query) ||
-                emp.departamento.toLowerCase().includes(query)
-            );
-            renderEmpleadosTable(filtered);
-        });
-    }
+    document.getElementById('searchEmpleadoInput').addEventListener('input', filterEmployeeDirectory);
+    document.getElementById('filterEmployeeStatus').addEventListener('change', filterEmployeeDirectory);
 
     // 22. ProFact PAC & Facturación Eventos
     const btnTestConexionProfact = document.getElementById('btnTestConexionProfact');
@@ -373,19 +411,17 @@ function setupEventListeners() {
         });
     }
 
+    document.getElementById('navWeatherPill').addEventListener('click', async () => {
+        const weather = await loadClimaWidget();
+        if (weather) showToast(`${weather.city}: ${weather.temp} °C · ${weather.description}`);
+        else showToast('No se pudo actualizar el clima.', 'warning');
+    });
+
     const btnWeatherRefresh = document.getElementById('btnWeatherRefresh');
     if (btnWeatherRefresh) {
         btnWeatherRefresh.addEventListener('click', () => {
             loadClimaWidget();
             showToast('Clima actualizado desde OpenWeatherMap.', 'info');
-        });
-    }
-
-    const navWeatherPill = document.getElementById('navWeatherPill');
-    if (navWeatherPill) {
-        navWeatherPill.addEventListener('click', () => {
-            loadClimaWidget();
-            showToast(`Clima actual: ${document.getElementById('weatherTempDisplay')?.textContent || '24°C'} en ${currentWeatherCity}`, 'info');
         });
     }
 }
@@ -399,9 +435,13 @@ function setupEventListeners() {
  */
 async function login(email, password) {
     const btn = document.getElementById('btnLoginSubmit');
+    if (btn.disabled) return;
+
+    const error = document.getElementById('loginError');
+    error.classList.add('d-none');
     const originalContent = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status"></span> Validando credenciales...`;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Iniciando sesión…';
 
     try {
         const res = await fetch('api/auth.php', {
@@ -412,14 +452,16 @@ async function login(email, password) {
         const data = await res.json();
 
         if (data.success && data.data && data.data.usuario) {
-            showToast('¡Bienvenido! ' + data.message, 'success');
             handleLoginSuccess(data.data.usuario);
+            document.getElementById('mainContent').focus();
         } else {
-            showToast(data.message || 'Error en las credenciales.', 'danger');
+            error.textContent = data.message || 'Revisa tu correo y contraseña e inténtalo de nuevo.';
+            error.classList.remove('d-none');
         }
     } catch (err) {
         console.error('Error al iniciar sesión:', err);
-        showToast('Error de conexión con el servidor.', 'danger');
+        error.textContent = 'No se pudo conectar con el servidor. Inténtalo de nuevo.';
+        error.classList.remove('d-none');
     } finally {
         btn.disabled = false;
         btn.innerHTML = originalContent;
@@ -435,125 +477,100 @@ function handleLoginSuccess(user) {
     document.getElementById('loginSection').classList.add('d-none');
     document.getElementById('appSection').classList.remove('d-none');
 
-    // Actualizar datos del usuario en Navbar
-    document.getElementById('navUserName').textContent = user.nombre || user.email;
-    document.getElementById('navUserRoleDesc').textContent = 'Rol: ' + user.rol;
-    document.getElementById('navBadgeRole').textContent = user.rol;
+    const name = user.nombre || user.email;
+    document.getElementById('navUserName').textContent = name;
+    document.getElementById('navUserRoleDesc').textContent = roleLabels[user.rol] || user.rol;
+    document.getElementById('navUserInitials').textContent = name.trim().split(/\s+/)
+        .slice(0, 2).map(word => word.charAt(0)).join('').toLocaleUpperCase('es-MX');
 
-    renderNavigationMenu(user.rol);
+    const defaultPane = renderNavigationMenu(user.rol);
+    const isEmployee = user.rol === 'EMPLEADO';
+    document.getElementById('viewAdminRH').classList.toggle('d-none', isEmployee);
+    document.getElementById('viewEmpleado').classList.toggle('d-none', !isEmployee);
+
+    if (defaultPane) switchView(defaultPane);
+
     loadNotificaciones();
     cargarProfactConfigModal();
     loadMembresiaData();
     loadBilleteraCoinsData();
-
-    // Resaltar rol activo en el modal demo
     highlightActiveRoleDemo(user.rol);
+    loadClimaWidget();
 
-    if (user.rol === 'ADMIN' || user.rol === 'RH' || user.rol === 'AUDITOR') {
-        document.getElementById('viewAdminRH').classList.remove('d-none');
-        document.getElementById('viewEmpleado').classList.add('d-none');
-        
-        // Tab inicial según rol
-        const defaultTab = (user.rol === 'AUDITOR') ? 'paneCalculo' : 'paneEmpleados';
-        switchAdminTab(defaultTab);
-
-        loadEmpleadosAdmin();
-        loadIncidenciasAdmin();
-        loadPreNominaData();
-        loadFacturasData();
-        loadAuditTrail();
-        loadReglasFiscales();
-        cargarQueryGraphQLPagina8();
-        loadMessageBrokerEvents();
-    } else {
-        document.getElementById('viewAdminRH').classList.add('d-none');
-        document.getElementById('viewEmpleado').classList.remove('d-none');
+    if (isEmployee) {
         loadEmpleadoPortalData();
+    } else {
+        if (user.rol === 'ADMIN' || user.rol === 'RH') {
+            loadEmpleadosAdmin();
+            loadIncidenciasAdmin();
+            loadPreNominaData();
+        }
+        cargarQueryGraphQLPagina8();
     }
 }
 
-/**
- * Muestra la pantalla de inicio de sesión
- */
 function showLoginSection() {
     AppState.currentUser = null;
     document.getElementById('loginSection').classList.remove('d-none');
     document.getElementById('appSection').classList.add('d-none');
 }
 
-/**
- * Construye dinámicamente las pestañas de navegación según el rol
- */
-function renderNavigationMenu(rol) {
-    const navTabs = document.getElementById('navTabsContainer');
-    if (!navTabs) return;
-    navTabs.innerHTML = '';
+function renderNavigationMenu(role) {
+    const nav = document.getElementById('navTabsContainer');
+    nav.replaceChildren();
+    let defaultPane;
 
-    if (rol === 'ADMIN' || rol === 'RH' || rol === 'AUDITOR') {
-        const menuItems = [
-            { id: 'paneEmpleados', num: '1', icon: 'bi-people', label: 'Personal & HR Core', allowed: ['ADMIN', 'RH'] },
-            { id: 'paneIncidencias', num: '2', icon: 'bi-calendar-check', label: 'Asistencias & Checador', allowed: ['ADMIN', 'RH'] },
-            { id: 'paneCalculo', num: '3', icon: 'bi-calculator', label: 'Cálculo & Pre-nómina', allowed: ['ADMIN', 'RH', 'AUDITOR'] },
-            { id: 'paneFacturacion', num: '4', icon: 'bi-file-earmark-text', label: 'Facturación ProFact', allowed: ['ADMIN', 'RH', 'AUDITOR'] },
-            { id: 'paneDispersion', num: '5', icon: 'bi-bank', label: 'Dispersión SPEI', allowed: ['ADMIN', 'RH', 'AUDITOR'] },
-            { id: 'paneNotificaciones', num: '6', icon: 'bi-bell', label: 'Notificaciones', allowed: ['ADMIN', 'RH'] },
-            { id: 'paneAuditoria', num: '7', icon: 'bi-shield-check', label: 'Auditoría & Reglas', allowed: ['ADMIN', 'AUDITOR'] },
-            { id: 'paneGraphQL', num: '8', icon: 'bi-cpu', label: 'GraphQL & Broker', allowed: ['ADMIN', 'RH', 'AUDITOR'] }
-        ];
+    for (const group of navigationGroups) {
+        const items = group.items.filter(item => item.roles.includes(role));
+        if (!items.length) continue;
 
-        menuItems.forEach((item) => {
-            if (item.allowed.includes(rol)) {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'app-tab-btn';
-                btn.setAttribute('data-pane', item.id);
-                btn.innerHTML = `
-                    <span class="badge-num">${item.num}</span>
-                    <i class="bi ${item.icon}"></i>
-                    <span>${item.label}</span>
-                `;
-                btn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    switchAdminTab(item.id);
-                });
-                navTabs.appendChild(btn);
-            }
-        });
-    } else {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'app-tab-btn active';
-        btn.innerHTML = `
-            <i class="bi bi-person-badge"></i>
-            <span>Portal del Colaborador (Autoconsulta)</span>
-        `;
-        navTabs.appendChild(btn);
+        const section = document.createElement('div');
+        section.className = 'app-nav-group';
+        section.innerHTML = `<p class="app-nav-label">${group.label}</p>`;
+        for (const item of items) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'app-tab-btn';
+            button.dataset.pane = item.id;
+            button.dataset.group = group.label;
+            button.setAttribute('aria-controls', item.id);
+            button.innerHTML = `<i class="bi ${item.icon}" aria-hidden="true"></i><span>${item.label}</span>`;
+            button.addEventListener('click', () => switchView(item.id, true));
+            section.appendChild(button);
+        }
+        nav.appendChild(section);
+        defaultPane ??= items[0].id;
     }
+    return defaultPane;
 }
 
-/**
- * Cambia de pestaña activa dentro del panel administrativo
- */
-function switchAdminTab(targetPaneId) {
-    // 1. Ocultar todos los panes
-    document.querySelectorAll('.admin-tab-pane').forEach(pane => {
-        pane.classList.add('d-none');
-    });
-
-    // 2. Mostrar el pane objetivo
+function switchView(targetPaneId, moveFocus = false) {
+    const buttons = Array.from(document.querySelectorAll('#navTabsContainer .app-tab-btn'));
+    const activeButton = buttons.find(button => button.dataset.pane === targetPaneId);
     const target = document.getElementById(targetPaneId);
-    if (target) {
-        target.classList.remove('d-none');
-    }
+    if (!activeButton || !target) return;
 
-    // 3. Actualizar estado en los botones de pestañas (.app-tab-btn)
-    document.querySelectorAll('#navTabsContainer .app-tab-btn').forEach(btn => {
-        if (btn.getAttribute('data-pane') === targetPaneId) {
-            btn.classList.add('active');
-        } else {
-            btn.classList.remove('active');
-        }
+    document.querySelectorAll('.admin-tab-pane, .employee-pane').forEach(pane => {
+        pane.classList.toggle('d-none', pane !== target);
     });
+    buttons.forEach(button => {
+        const active = button === activeButton;
+        button.classList.toggle('active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+    });
+    document.getElementById('navCurrentSection').textContent = activeButton.dataset.group;
+    if (moveFocus) {
+        const main = document.getElementById('mainContent');
+        const sidebar = document.getElementById('appSidebar');
+        window.scrollTo(0, 0);
+        if (sidebar.classList.contains('show')) {
+            sidebar.addEventListener('hidden.bs.offcanvas', () => main.focus({ preventScroll: true }), { once: true });
+            bootstrap.Offcanvas.getInstance(sidebar).hide();
+        } else {
+            main.focus({ preventScroll: true });
+        }
+    }
 
     // 4. Si es paneCalculo, actualizar mini stepper con el estatus de la nómina
     if (targetPaneId === 'paneCalculo' && AppState.nominas && AppState.nominas.length > 0) {
@@ -575,6 +592,51 @@ function switchAdminTab(targetPaneId) {
         loadReglasFiscales();
     } else if (targetPaneId === 'paneGraphQL') {
         loadMessageBrokerEvents();
+    } else if (targetPaneId === 'paneHealthStatus') {
+        loadHealthDashboardEmbed();
+    }
+}
+
+/**
+ * Conecta y embebe el microservicio Health Status Dashboard (solo ADMIN)
+ */
+async function loadHealthDashboardEmbed(forceReload = false) {
+    if (AppState.currentUser?.rol !== 'ADMIN') return;
+
+    const host = window.location.hostname || 'localhost';
+    const healthUrl = `http://${host}:3001`;
+    const badge = document.getElementById('healthServiceStatusBadge');
+    const offlineAlert = document.getElementById('healthOfflineAlert');
+    const frameWrapper = document.getElementById('healthFrameWrapper');
+    const frame = document.getElementById('healthDashboardFrame');
+    const externalBtn = document.getElementById('btnOpenHealthExternal');
+
+    if (externalBtn) externalBtn.href = healthUrl;
+    if (badge) {
+        badge.className = 'badge bg-secondary font-monospace';
+        badge.textContent = 'VERIFICANDO...';
+    }
+
+    try {
+        const res = await fetch(`${healthUrl}/api/self`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        if (badge) {
+            badge.className = 'badge bg-success font-monospace';
+            badge.textContent = 'ONLINE (:3001)';
+        }
+        if (offlineAlert) offlineAlert.classList.add('d-none');
+        if (frameWrapper) frameWrapper.classList.remove('d-none');
+        if (frame && (!frame.src || frame.src === 'about:blank' || forceReload)) {
+            frame.src = healthUrl;
+        }
+    } catch (err) {
+        if (badge) {
+            badge.className = 'badge bg-danger font-monospace';
+            badge.textContent = 'OFFLINE (:3001)';
+        }
+        if (frameWrapper) frameWrapper.classList.add('d-none');
+        if (offlineAlert) offlineAlert.classList.remove('d-none');
     }
 }
 
@@ -773,8 +835,10 @@ async function handleEnviarAvisoSubmit(e) {
  * Carga el catálogo de empleados
  */
 async function loadEmpleadosAdmin() {
+    AppState.empleadosCargados = false;
+    document.getElementById('employeeResultCount').textContent = '';
     const tbody = document.getElementById('tablaEmpleadosBody');
-    tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Cargando catálogo maestro de empleados...</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Cargando catálogo maestro de empleados...</td></tr>`;
 
     try {
         const res = await fetch('api/empleados.php');
@@ -782,31 +846,48 @@ async function loadEmpleadosAdmin() {
 
         if (data.success && data.data && data.data.empleados) {
             AppState.empleados = data.data.empleados;
-            renderEmpleadosTable(AppState.empleados);
+            AppState.empleadosCargados = true;
+            filterEmployeeDirectory();
             populateIncidenciaSelect(AppState.empleados);
             updateHRKpis(AppState.empleados);
         } else {
-            tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">${data.message || 'No se pudieron cargar los empleados.'}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${data.message || 'No se pudieron cargar los empleados.'}</td></tr>`;
         }
     } catch (err) {
         console.error('Error al cargar empleados:', err);
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">Error de comunicación con el servidor.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">Error de comunicación con el servidor.</td></tr>`;
     }
+}
+
+function filterEmployeeDirectory() {
+    if (!AppState.empleadosCargados) return;
+
+    const query = document.getElementById('searchEmpleadoInput').value.trim().toLocaleLowerCase('es-MX');
+    const status = document.getElementById('filterEmployeeStatus').value;
+    const results = AppState.empleados.filter(employee => {
+        const fields = [employee.nombre, employee.puesto, employee.rfc, employee.departamento];
+        return (!status || employee.estatus === status)
+            && fields.some(value => String(value ?? '').toLocaleLowerCase('es-MX').includes(query));
+    });
+    document.getElementById('employeeResultCount').textContent = `${results.length} de ${AppState.empleados.length} empleados`;
+    renderEmpleadosTable(results, Boolean(query || status));
 }
 
 /**
  * Renderiza los empleados en la tabla principal de HR Core
  */
-function renderEmpleadosTable(empleados) {
+function renderEmpleadosTable(empleados, hasFilters) {
     const tbody = document.getElementById('tablaEmpleadosBody');
     if (!empleados || empleados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">No hay empleados registrados. Presiona "Nuevo Empleado".</td></tr>`;
+        const message = hasFilters
+            ? 'No se encontraron empleados con esos filtros.'
+            : 'Aún no hay empleados registrados.';
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">${message}</td></tr>`;
         return;
     }
 
-    tbody.innerHTML = empleados.map((emp, idx) => `
+    tbody.innerHTML = empleados.map(emp => `
         <tr>
-            <td class="text-muted small fw-bold">${idx + 1}</td>
             <td>
                 <div class="fw-bold text-dark">${escapeHtml(emp.nombre)}</div>
                 <div class="text-muted small">${escapeHtml(emp.email || 'Sin usuario web')}</div>
@@ -1429,12 +1510,12 @@ function updateNominaHeaderUI(nomina) {
         if (nomina.estatus === 'TIMBRADA' || nomina.estatus === 'DISPERSADA') {
             btnCalc.disabled = false;
             btnCalc.className = 'btn btn-outline-primary btn-sm d-flex align-items-center gap-1';
-            btnCalc.innerHTML = '<i class="bi bi-arrow-repeat"></i> <span>Re-calcular</span>';
+            btnCalc.innerHTML = '<i class="bi bi-arrow-repeat"></i> <span>Recalcular</span>';
             btnCalc.title = "Re-calcular montos de este periodo.";
         } else {
             btnCalc.disabled = false;
             btnCalc.className = 'btn btn-primary btn-sm d-flex align-items-center gap-1';
-            btnCalc.innerHTML = '<i class="bi bi-cpu"></i> <span>Calcular & Congelar</span>';
+            btnCalc.innerHTML = '<i class="bi bi-cpu"></i> <span>Calcular y congelar</span>';
             btnCalc.title = "";
         }
     }
@@ -1447,11 +1528,11 @@ function updateNominaHeaderUI(nomina) {
             btnTimbrar.title = "Este periodo ya fue timbrado. Haz clic para re-timbrar de prueba con ProFact.";
         } else if (nomina.estatus === 'CONGELADA') {
             btnTimbrar.className = 'btn btn-success btn-sm d-flex align-items-center gap-1';
-            btnTimbrar.innerHTML = '<i class="bi bi-shield-check"></i> <span>Timbrar (CFDI)</span>';
+            btnTimbrar.innerHTML = '<i class="bi bi-shield-check"></i> <span>Timbrar recibos</span>';
             btnTimbrar.title = "Timbrar fiscalmente con ProFact";
         } else {
             btnTimbrar.className = 'btn btn-outline-success btn-sm d-flex align-items-center gap-1';
-            btnTimbrar.innerHTML = '<i class="bi bi-shield-check"></i> <span>Timbrar (CFDI)</span>';
+            btnTimbrar.innerHTML = '<i class="bi bi-shield-check"></i> <span>Timbrar recibos</span>';
             btnTimbrar.title = "Haz clic para calcular y timbrar con ProFact.";
         }
     }
@@ -1478,7 +1559,7 @@ function renderPreNominaTable(detalles) {
     document.getElementById('lblDetalleCount').textContent = `${detalles.length} colaboradores procesados`;
 
     if (!detalles || detalles.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="12" class="text-center py-4 text-muted">Aún no se ha ejecutado el cálculo para este periodo. Haz clic en "Calcular & Congelar".</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" class="text-start px-3 py-4 text-muted">Aún no se ha calculado la nómina de este periodo.</td></tr>`;
         return;
     }
 
@@ -2363,8 +2444,6 @@ async function loadEmpleadoPortalData() {
             renderMisRecibosTable(emp.recibos_recientes || []);
             renderMisIncidenciasTable(emp.incidencias_recientes || []);
 
-            // Consulta clima en vivo con OpenWeatherMap para el portal del colaborador
-            loadClimaWidget();
         }
     } catch (err) {
         console.error('Error al cargar portal de empleado:', err);
@@ -2392,10 +2471,6 @@ async function loadClimaWidget(city = null, lat = null, lon = null) {
     const badgeStatus = document.getElementById('weatherBadgeStatus');
     const fuenteEl = document.getElementById('weatherSubtitleFuente');
     const selectCity = document.getElementById('weatherCitySelect');
-
-    const navTemp = document.getElementById('navWeatherTemp');
-    const navCity = document.getElementById('navWeatherCity');
-    const navIcon = document.getElementById('navWeatherIcon');
 
     if (descEl) descEl.textContent = 'Consultando OpenWeatherMap...';
 
@@ -2443,10 +2518,9 @@ async function loadClimaWidget(city = null, lat = null, lon = null) {
                 fuenteEl.textContent = `${w.source} • Act: ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
             }
 
-            // Actualizar píldora de Navbar superior
-            if (navTemp) navTemp.textContent = `${Math.round(w.temp)}°C`;
-            if (navCity) navCity.textContent = w.city.split(' ')[0];
-            if (navIcon) navIcon.src = `https://openweathermap.org/img/wn/${w.icon}.png`;
+            document.getElementById('navWeatherTemp').textContent = `${Math.round(w.temp)} °C`;
+            document.getElementById('navWeatherPill').classList.remove('d-none');
+            return w;
         }
     } catch (err) {
         console.error('Error al consultar clima:', err);
@@ -3304,7 +3378,6 @@ async function loadMembresiaData() {
 
             // 1. Actualizar Badge en Navbar
             const navBadge = document.getElementById('badgeNavbarPlanTexto');
-            const navIcon = document.getElementById('badgeNavbarPlanIcon');
             const modalPlanLabel = document.getElementById('lblPlanActivoModal');
 
             if (navBadge) {

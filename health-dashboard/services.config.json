@@ -1,0 +1,78 @@
+{
+  "port": 3001,
+  "pollIntervalMs": 5000,
+  "probeTimeoutMs": 3000,
+  "baseUrl": "http://127.0.0.1/nomina-main",
+  "services": [
+    {
+      "id": "auth",
+      "name": "Auth & Identidad",
+      "category": "Core API",
+      "description": "Autenticación, sesiones y control de acceso RBAC",
+      "type": "http",
+      "path": "/api/auth.php",
+      "expectedStatuses": [200, 401, 403, 405],
+      "endpoints": ["auth.php"]
+    },
+    {
+      "id": "calculo",
+      "name": "Motor de Cálculo Fiscal",
+      "category": "Nómina",
+      "description": "Cálculo de ISR, IMSS, Infonavit, bonos y percepciones",
+      "type": "http",
+      "path": "/api/calculo.php",
+      "expectedStatuses": [200, 401, 403, 405],
+      "endpoints": ["calculo.php", "empleados.php", "incidencias.php"]
+    },
+    {
+      "id": "timbrado",
+      "name": "Timbrado CFDI 4.0 & ProFact",
+      "category": "Fiscal / PAC",
+      "description": "Emisión CFDI 4.0, facturación y conexión SOAP ProFact",
+      "type": "http",
+      "path": "/api/timbrado.php",
+      "expectedStatuses": [200, 401, 403, 405],
+      "endpoints": ["timbrado.php", "facturacion.php", "profact.php", "dispersion.php"]
+    },
+    {
+      "id": "monedas",
+      "name": "NóminaCoins & Beneficios",
+      "category": "Portal",
+      "description": "Billetera virtual, membresías, notificaciones y clima",
+      "type": "http",
+      "path": "/api/monedas.php",
+      "expectedStatuses": [200, 401, 403, 405],
+      "endpoints": ["monedas.php", "membresias.php", "notificaciones.php", "clima.php"]
+    },
+    {
+      "id": "graphql",
+      "name": "GraphQL & Auditoría",
+      "category": "Integración",
+      "description": "Consola GraphQL, event broker y logs inmutables",
+      "type": "http",
+      "path": "/api/graphql.php?events=1",
+      "expectedStatuses": [200, 401, 403],
+      "endpoints": ["graphql.php", "auditoria.php"]
+    },
+    {
+      "id": "api-v2",
+      "name": "API v2.0 & Resiliencia",
+      "category": "Servicios v2",
+      "description": "Endpoints v2.0 (Clima, Empleados, Notificaciones) con Timeout, Retry y Fallback",
+      "type": "http",
+      "path": "/api/v2/clima.php",
+      "expectedStatuses": [200],
+      "endpoints": ["v2/clima.php", "v2/empleados.php", "v2/notificaciones.php"]
+    },
+    {
+      "id": "mysql",
+      "name": "Base de Datos MySQL",
+      "category": "Infraestructura",
+      "description": "Servidor MySQL / MariaDB (127.0.0.1:3306)",
+      "type": "tcp",
+      "host": "127.0.0.1",
+      "port": 3306,
+      "endpoints": []
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Status Dashboard • Sistema de Nóminas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <link href="/styles.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg top-nav px-3 px-lg-4 py-3">
+        <div class="container-fluid">
+            <div class="d-flex align-items-center gap-3">
+                <div class="brand-icon">
+                    <i class="bi bi-activity"></i>
+                </div>
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <h1 class="h5 mb-0 fw-bold text-white">Health Status Dashboard</h1>
+                        <span id="globalStatusBadge" class="status-pill status-unknown">CARGANDO</span>
+                    </div>
+                    <small class="text-slate-400">Microservicio Independiente de Monitoreo • Uptime: <span id="dashboardUptime">0s</span></small>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-lg-0">
+                <div class="input-group input-group-sm base-url-group">
+                    <span class="input-group-text bg-dark-subtle text-slate-300 border-secondary">Base URL</span>
+                    <input type="text" id="baseUrlInput" class="form-control bg-dark text-white border-secondary" placeholder="http://127.0.0.1/nomina-main">
+                    <button class="btn btn-outline-info" id="btnSaveBaseUrl" type="button" title="Actualizar URL base">
+                        <i class="bi bi-check2"></i>
+                    </button>
+                </div>
+
+                <button class="btn btn-sm btn-primary d-flex align-items-center gap-1" id="btnCheckNow">
+                    <i class="bi bi-arrow-clockwise"></i>
+                    <span>Verificar Ahora</span>
+                </button>
+                <button class="btn btn-sm btn-outline-light d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#addServiceModal">
+                    <i class="bi bi-plus-lg"></i>
+                    <span>Agregar Servicio</span>
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" id="btnResetMetrics" title="Reiniciar contadores">
+                    <i class="bi bi-trash3"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid px-3 px-lg-4 py-4">
+        <!-- KPI Summary Row -->
+        <section class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Estado del Sistema</div>
+                    <div class="kpi-value" id="kpiServicesRatio">0 / 0</div>
+                    <div class="kpi-sub" id="kpiUpDownText">0 UP • 0 DOWN</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Total de Requests</div>
+                    <div class="kpi-value" id="kpiTotalRequests">0</div>
+                    <div class="kpi-sub" id="kpiRequestBreakdown">0 App • 0 Probes</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Latencia Promedio</div>
+                    <div class="kpi-value" id="kpiAvgLatency">0 ms</div>
+                    <div class="kpi-sub">Promedio global de respuesta</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Tiempo Total Acumulado</div>
+                    <div class="kpi-value" id="kpiTotalTime">0 ms</div>
+                    <div class="kpi-sub" id="kpiLastSync">Última actualización: --</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Service Cards Grid -->
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 text-uppercase tracking-wider text-slate-300 mb-0">
+                    <i class="bi bi-hdd-stack me-2 text-info"></i>Servicios Monitoreados
+                </h2>
+                <span class="small text-slate-400">Auto-refresco cada <span id="pollIntervalLabel">5</span>s</span>
+            </div>
+            <div class="row g-3" id="servicesGrid"></div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="row g-3 mb-4">
+            <div class="col-12 col-xl-6">
+                <div class="panel-card h-100">
+                    <div class="panel-header">
+                        <h3 class="h6 mb-0 text-white"><i class="bi bi-graph-up me-2 text-info"></i>Latencia por Servicio (ms)</h3>
+                        <span class="badge bg-dark border border-secondary text-slate-300">Últimos 30 eventos</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="latencyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="panel-card h-100">
+                    <div class="panel-header">
+                        <h3 class="h6 mb-0 text-white"><i class="bi bi-stopwatch me-2 text-warning"></i>Tiempo Total (ms)</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="totalTimeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="panel-card h-100">
+                    <div class="panel-header">
+                        <h3 class="h6 mb-0 text-white"><i class="bi bi-bar-chart-line me-2 text-success"></i>Requests por Servicio</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="requestsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Detailed Table -->
+        <section class="panel-card">
+            <div class="panel-header">
+                <h3 class="h6 mb-0 text-white"><i class="bi bi-table me-2 text-primary"></i>Detalle Técnico de Servicios</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle mb-0 metrics-table">
+                    <thead>
+                        <tr>
+                            <th>Servicio</th>
+                            <th>Estado</th>
+                            <th>Target</th>
+                            <th class="text-end">Requests</th>
+                            <th class="text-end">Latencia Actual</th>
+                            <th class="text-end">Latencia Prom.</th>
+                            <th class="text-end">Tiempo Total</th>
+                            <th class="text-end">Uptime</th>
+                            <th>Último Chequeo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="servicesTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Agregar Servicio -->
+    <div class="modal fade" id="addServiceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title"><i class="bi bi-plus-circle me-2 text-info"></i>Agregar Servicio</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="addServiceForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small text-slate-300">Nombre del Servicio</label>
+                            <input type="text" class="form-control bg-dark text-white border-secondary" id="svcName" placeholder="Ej. Servicio de Dispersión SPEI" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small text-slate-300">Categoría</label>
+                                <input type="text" class="form-control bg-dark text-white border-secondary" id="svcCategory" placeholder="Ej. Pagos">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small text-slate-300">Tipo de Probe</label>
+                                <select class="form-select bg-dark text-white border-secondary" id="svcType">
+                                    <option value="http" selected>HTTP / HTTPS</option>
+                                    <option value="tcp">TCP Socket</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3" id="httpTargetGroup">
+                            <label class="form-label small text-slate-300">URL o Ruta (ej. /api/dispersion.php o http://localhost:8080/health)</label>
+                            <input type="text" class="form-control bg-dark text-white border-secondary" id="svcTarget" placeholder="/api/dispersion.php">
+                        </div>
+                        <div class="row g-2 mb-3 d-none" id="tcpTargetGroup">
+                            <div class="col-8">
+                                <label class="form-label small text-slate-300">Host</label>
+                                <input type="text" class="form-control bg-dark text-white border-secondary" id="svcHost" value="127.0.0.1">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small text-slate-300">Puerto</label>
+                                <input type="number" class="form-control bg-dark text-white border-secondary" id="svcPort" value="3306">
+                            </div>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label small text-slate-300">Descripción</label>
+                            <input type="text" class="form-control bg-dark text-white border-secondary" id="svcDescription" placeholder="Descripción breve">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-secondary">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary btn-sm">Guardar y Monitorear</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/app.js"></script>
+</body>
+</html>

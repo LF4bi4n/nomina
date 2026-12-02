@@ -9,6 +9,45 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 0);
 
+// Telemetría no bloqueante hacia el servicio Health Status Dashboard (puerto 3001)
+if (PHP_SAPI !== 'cli' && !defined('NOMINA_TELEMETRY_REGISTERED')) {
+    define('NOMINA_TELEMETRY_REGISTERED', true);
+    $GLOBALS['__nominaReqStart'] = microtime(true);
+
+    register_shutdown_function(function (): void {
+        $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
+        if (strpos($ua, 'NominaHealthMonitor') !== false) {
+            return;
+        }
+        try {
+            $latencyMs = round((microtime(true) - ($GLOBALS['__nominaReqStart'] ?? microtime(true))) * 1000, 2);
+            $payload = json_encode([
+                'endpoint'   => basename($_SERVER['SCRIPT_NAME'] ?? ''),
+                'method'     => $_SERVER['REQUEST_METHOD'] ?? 'GET',
+                'statusCode' => http_response_code() ?: 200,
+                'latencyMs'  => $latencyMs
+            ]);
+            if ($payload === false) {
+                return;
+            }
+            $fp = @fsockopen('127.0.0.1', 3001, $errno, $errstr, 0.05);
+            if ($fp) {
+                stream_set_timeout($fp, 0, 50000);
+                $out = "POST /api/telemetry HTTP/1.1\r\n"
+                     . "Host: 127.0.0.1:3001\r\n"
+                     . "Content-Type: application/json\r\n"
+                     . "Content-Length: " . strlen($payload) . "\r\n"
+                     . "Connection: Close\r\n\r\n"
+                     . $payload;
+                @fwrite($fp, $out);
+                @fclose($fp);
+            }
+        } catch (Throwable $e) {
+            // Silencioso: nunca interrumpir la respuesta principal
+        }
+    });
+}
+
 // Constantes de configuración de Base de Datos
 define('DB_HOST', '127.0.0.1');
 define('DB_PORT', '3306');
@@ -109,17 +148,29 @@ function sendJsonResponse(bool $success, string $message = '', $data = null, int
  * @return array Datos del usuario en sesión
  */
 function requireAuth(): array {
-    startSessionIfNeeded();
-    if (empty($_SESSION['usuario_id'])) {
-        sendJsonResponse(false, 'No autenticado. Por favor inicia sesión.', null, 401);
+    static $user = null;
+
+    if ($user === null) {
+        startSessionIfNeeded();
+        if (empty($_SESSION['usuario_id'])) {
+            sendJsonResponse(false, 'No autenticado. Por favor inicia sesión.', null, 401);
+        }
+
+        $user = [
+            'id'          => $_SESSION['usuario_id'],
+            'email'       => $_SESSION['email'] ?? '',
+            'rol'         => $_SESSION['rol'] ?? 'EMPLEADO',
+            'empleado_id' => $_SESSION['empleado_id'] ?? null,
+            'nombre'      => $_SESSION['nombre'] ?? 'Usuario'
+        ];
+
+        if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
+            // Las consultas conservan el usuario leído y liberan el bloqueo de sesión antes de trabajar.
+            session_write_close();
+        }
     }
-    return [
-        'id'          => $_SESSION['usuario_id'],
-        'email'       => $_SESSION['email'] ?? '',
-        'rol'         => $_SESSION['rol'] ?? 'EMPLEADO',
-        'empleado_id' => $_SESSION['empleado_id'] ?? null,
-        'nombre'      => $_SESSION['nombre'] ?? 'Usuario'
-    ];
+
+    return $user;
 }
 
 /**

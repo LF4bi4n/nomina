@@ -34,65 +34,46 @@ $userEmail  = $_SESSION['email'] ?? '';
     <!-- =====================================================
          PANTALLA DE LOGIN
          ===================================================== -->
-    <div id="loginSection" class="<?php echo $isLoggedIn ? 'd-none' : ''; ?> min-vh-100 d-flex align-items-center justify-content-center py-5" style="background: radial-gradient(circle at top right, #1e1b4b 0%, #0f172a 100%);">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-md-6 col-lg-5">
-                    <div class="card card-modern shadow-lg border-0 overflow-hidden">
-                        <div class="p-4 text-center text-white" style="background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);">
-                            <div class="navbar-brand-logo mx-auto mb-3" style="width: 48px; height: 48px; font-size: 1.5rem;">
-                                <i class="bi bi-wallet2"></i>
-                            </div>
-                            <h4 class="fw-bold mb-1">Sistema de Nóminas</h4>
-                            <p class="text-white-50 small mb-0">Gestión de Personal • CFDI 4.0 • GraphQL API</p>
+    <div id="loginSection" class="<?php echo $isLoggedIn ? 'd-none' : ''; ?> login-layout">
+        <div class="login-brand-panel">
+            <div class="login-brand">
+                <span class="navbar-brand-logo"><i class="bi bi-wallet2" aria-hidden="true"></i></span>
+                <span>NóminaPay</span>
+            </div>
+            <div class="login-intro">
+                <h2>Tu nómina, en un solo lugar.</h2>
+                <p>Gestiona al personal, registra asistencias y consulta los recibos de cada periodo.</p>
+            </div>
+        </div>
+        <div class="login-form-panel">
+            <div class="login-form-content">
+                <h1>Iniciar sesión</h1>
+                <p class="text-muted mb-4">Ingresa con tu cuenta para acceder a NóminaPay.</p>
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="loginEmail" class="form-label">Correo electrónico</label>
+                        <input type="email" class="form-control" id="loginEmail" placeholder="usuario@nominas.com" autocomplete="username" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="loginPassword" class="form-label">Contraseña</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="loginPassword" autocomplete="current-password" required>
+                            <button class="btn btn-outline-secondary" type="button" id="togglePasswordBtn" aria-label="Mostrar contraseña" aria-pressed="false">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
                         </div>
-
-                        <div class="card-body p-4 p-md-5">
-                            <form id="loginForm">
-                                <div class="mb-3">
-                                    <label for="loginEmail" class="form-label small fw-semibold text-muted">Correo Electrónico</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
-                                        <input type="email" class="form-control border-start-0 ps-0" id="loginEmail" placeholder="usuario@nominas.com" required>
-                                    </div>
-                                </div>
-
-                                <div class="mb-4">
-                                    <label for="loginPassword" class="form-label small fw-semibold text-muted">Contraseña</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-shield-lock"></i></span>
-                                        <input type="password" class="form-control border-start-0 ps-0 border-end-0" id="loginPassword" placeholder="••••••••" required>
-                                        <button class="btn btn-outline-secondary border-start-0 bg-transparent text-muted" type="button" id="togglePasswordBtn">
-                                            <i class="bi bi-eye"></i>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2" id="btnLoginSubmit">
-                                    <i class="bi bi-box-arrow-in-right"></i>
-                                    <span>Iniciar Sesión</span>
-                                </button>
-                            </form>
-
-                            <!-- Acceso Rápido Demo -->
-                            <div class="mt-4 pt-3 border-top">
-                                <p class="text-muted small fw-semibold text-center mb-2">Accesos Demo Rápidos (Contraseña: 123456):</p>
-                                <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                    <button class="btn btn-sm btn-outline-primary demo-user-btn" data-email="admin@nominas.com">
-                                        <i class="bi bi-shield-check"></i> Admin
-                                    </button>
-                                    <button class="btn btn-sm btn-outline-info demo-user-btn" data-email="rh@nominas.com">
-                                        <i class="bi bi-people"></i> RH
-                                    </button>
-                                    <button class="btn btn-sm btn-outline-warning text-dark demo-user-btn" data-email="auditor@nominas.com">
-                                        <i class="bi bi-search"></i> Auditor
-                                    </button>
-                                    <button class="btn btn-sm btn-outline-success demo-user-btn" data-email="empleado@nominas.com">
-                                        <i class="bi bi-person-badge"></i> Empleado
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+                    </div>
+                    <p class="text-danger small d-none" id="loginError" role="alert"></p>
+                    <button type="submit" class="btn btn-primary w-100" id="btnLoginSubmit">Iniciar sesión</button>
+                </form>
+                <div class="login-demo">
+                    <h2>Accesos de prueba</h2>
+                    <p>Selecciona un perfil para entrar a la demo.</p>
+                    <div class="login-demo-grid">
+                        <button type="button" class="btn btn-outline-secondary demo-user-btn" data-email="admin@nominas.com"><i class="bi bi-shield-check" aria-hidden="true"></i> Administración</button>
+                        <button type="button" class="btn btn-outline-secondary demo-user-btn" data-email="rh@nominas.com"><i class="bi bi-people" aria-hidden="true"></i> Recursos humanos</button>
+                        <button type="button" class="btn btn-outline-secondary demo-user-btn" data-email="auditor@nominas.com"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Auditoría</button>
+                        <button type="button" class="btn btn-outline-secondary demo-user-btn" data-email="empleado@nominas.com"><i class="bi bi-person-badge" aria-hidden="true"></i> Empleado</button>
                     </div>
                 </div>
             </div>
@@ -102,101 +83,107 @@ $userEmail  = $_SESSION['email'] ?? '';
     <!-- =====================================================
          APLICACIÓN PRINCIPAL
          ===================================================== -->
-    <div id="appSection" class="<?php echo $isLoggedIn ? '' : 'd-none'; ?> d-flex flex-column min-vh-100">
+    <div id="appSection" class="app-shell <?php echo $isLoggedIn ? '' : 'd-none'; ?>">
+        <a class="visually-hidden-focusable app-skip-link" href="#mainContent">Ir al contenido principal</a>
+        <header class="app-topbar">
+            <div class="app-mobile-brand">
+                <button class="btn app-icon-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Abrir menú">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
+                <span>NóminaPay</span>
+            </div>
+            <div class="app-context" id="navCurrentSection"></div>
+            <div class="app-topbar-actions">
+                <button class="btn app-icon-button app-weather-button d-none" type="button" id="navWeatherPill" aria-label="Actualizar el clima local">
+                    <i class="bi bi-cloud-sun" aria-hidden="true"></i>
+                    <span id="navWeatherTemp"></span>
+                </button>
+                <!-- Menú Compacto: Herramientas y Configuración -->
+                <div class="dropdown">
+                    <button class="btn app-icon-button app-tools-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Herramientas">
+                        <i class="bi bi-gear" aria-hidden="true"></i>
+                        <span class="d-none d-sm-inline">Herramientas</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2 nav-tools-menu">
+                        <li class="px-2 py-1 text-uppercase text-muted fw-semibold" style="font-size: 0.68rem; letter-spacing: 0.05em;">Sistema</li>
+                        <li>
+                            <button class="dropdown-item rounded d-flex align-items-center justify-content-between py-2" data-bs-toggle="modal" data-bs-target="#modalSelectorDemo" id="btnSelectorDemo">
+                                <span><i class="bi bi-person-gear text-primary me-2"></i>Cambiar rol de prueba</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="dropdown-item rounded d-flex align-items-center justify-content-between py-2" data-bs-toggle="modal" data-bs-target="#modalProfactConfig" id="btnNavbarProfact">
+                                <span><i class="bi bi-cloud-check text-info me-2"></i>PAC ProFact</span>
+                                <span class="badge bg-info-subtle text-info-emphasis font-monospace" style="font-size: 0.65rem;" id="badgeNavbarPacAmbiente">SANDBOX</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="dropdown-item rounded d-flex align-items-center justify-content-between py-2" data-bs-toggle="modal" data-bs-target="#modalMapaServicios">
+                                <span><i class="bi bi-diagram-3 text-warning me-2"></i>Arquitectura</span>
+                            </button>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li class="px-2 py-1 text-uppercase text-muted fw-semibold" style="font-size: 0.68rem; letter-spacing: 0.05em;">Plan y beneficios</li>
+                        <li>
+                            <button class="dropdown-item rounded d-flex align-items-center justify-content-between py-2" data-bs-toggle="modal" data-bs-target="#modalSelectorDemo" id="btnNavbarPlan">
+                                <span><span id="badgeNavbarPlanIcon" class="me-2"><i class="bi bi-trophy-fill text-warning"></i></span>Plan actual</span>
+                                <span class="badge plan-badge-oro font-monospace" style="font-size: 0.65rem;" id="badgeNavbarPlanTexto">ORO</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="dropdown-item rounded d-flex align-items-center justify-content-between py-2" data-bs-toggle="modal" data-bs-target="#modalBilleteraCoins" id="btnNavbarCoins">
+                                <span><span class="me-2">🪙</span>NóminaCoins</span>
+                                <span class="badge bg-warning-subtle text-dark font-monospace"><span id="navCoinsSaldo">250</span> NC</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
 
-        <!-- Navbar Superior Minimalista -->
-        <nav class="navbar navbar-dark navbar-custom sticky-top">
-            <div class="container-fluid px-lg-4">
-                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#">
-                    <div class="navbar-brand-logo">
-                        <i class="bi bi-wallet2"></i>
+                <!-- Campana de Notificaciones -->
+                <div class="dropdown">
+                    <button class="notif-bell-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="btnNotifDropdown" aria-label="Notificaciones">
+                        <i class="bi bi-bell"></i>
+                        <span class="notif-badge d-none" id="notifBadgeCount">0</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-0" id="notifDropdownList">
+                        <li class="p-3 border-bottom d-flex justify-content-between align-items-center bg-light">
+                            <span class="fw-bold small text-dark"><i class="bi bi-bell me-1"></i> Notificaciones</span>
+                            <button class="btn btn-link btn-sm text-decoration-none p-0 small" id="btnMarcarTodasLeidas">Marcar leídas</button>
+                        </li>
+                        <li id="notifItemsContainer">
+                            <div class="text-center py-4 text-muted small">Sin notificaciones.</div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="dropdown app-account">
+                    <button class="btn app-account-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Mi cuenta">
+                        <span class="app-avatar" id="navUserInitials" aria-hidden="true"></span>
+                        <span class="app-account-details">
+                            <span class="app-account-name" id="navUserName"><?php echo htmlspecialchars($userName); ?></span>
+                            <span class="app-account-role" id="navUserRoleDesc"></span>
+                        </span>
+                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <a href="logout.php" class="dropdown-item" id="btnLogout"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar sesión</a>
                     </div>
-                    <span>NóminaPay <span class="badge bg-primary text-uppercase" style="font-size: 0.65rem;" id="navBadgeRole">PRO</span></span>
-                </a>
-
-                <div class="d-flex align-items-center gap-3">
-                    <!-- Botón ProFact PAC Estado / Config -->
-                    <button class="btn btn-sm btn-outline-info d-flex align-items-center gap-1 border-opacity-50" data-bs-toggle="modal" data-bs-target="#modalProfactConfig" id="btnNavbarProfact" title="Configuración y pruebas del PAC ProFact">
-                        <i class="bi bi-cloud-check-fill text-info"></i>
-                        <span class="d-none d-md-inline small">PAC ProFact</span>
-                        <span class="badge bg-info text-dark font-monospace" style="font-size: 0.65rem;" id="badgeNavbarPacAmbiente">SANDBOX</span>
-                    </button>
-
-                    <!-- Plan de Membresía Actual (Bronce / Plata / Oro) -->
-                    <button class="btn btn-sm btn-outline-warning d-flex align-items-center gap-1 border-opacity-75 shadow-sm text-white" data-bs-toggle="modal" data-bs-target="#modalSelectorDemo" id="btnNavbarPlan" title="Ver nivel de plan (Bronce, Plata, Oro)">
-                        <span id="badgeNavbarPlanIcon"><i class="bi bi-trophy-fill text-warning"></i></span>
-                        <span class="d-none d-xl-inline small">Plan</span>
-                        <span class="badge plan-badge-oro font-monospace" style="font-size: 0.65rem;" id="badgeNavbarPlanTexto">ORO</span>
-                    </button>
-
-                    <!-- Billetera NóminaCoins (🪙 NC) -->
-                    <button class="btn btn-sm d-flex align-items-center gap-1 px-2 py-1 rounded-pill text-dark fw-bold border-0 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalBilleteraCoins" id="btnNavbarCoins" title="Billetera de NóminaCoins (🪙 NC)" style="background: linear-gradient(135deg, #fef08a 0%, #facc15 50%, #eab308 100%);">
-                        <span style="font-size: 0.95rem;">🪙</span>
-                        <span id="navCoinsSaldo" class="font-monospace">250</span>
-                        <span class="small" style="font-size: 0.65rem;">NC</span>
-                    </button>
-
-                    <!-- Botón Selector Demo (Rol & Plan) -->
-                    <button class="btn btn-sm btn-light d-flex align-items-center gap-1 fw-semibold text-dark border-0 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalSelectorDemo" id="btnSelectorDemo" title="Cambiar rol de usuario o membresía en modo demo">
-                        <i class="bi bi-person-gear text-primary"></i>
-                        <span class="d-none d-md-inline small">Selector Demo</span>
-                    </button>
-
-                    <!-- Botón Mapa de Arquitectura -->
-                    <button class="btn btn-sm btn-outline-light d-flex align-items-center gap-1 border-opacity-25" data-bs-toggle="modal" data-bs-target="#modalMapaServicios">
-                        <i class="bi bi-diagram-3 text-warning"></i>
-                        <span class="d-none d-md-inline small">Arquitectura &amp; Servicios</span>
-                    </button>
-
-                    <!-- Campana de Notificaciones -->
-                    <div class="dropdown">
-                        <button class="notif-bell-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="btnNotifDropdown">
-                            <i class="bi bi-bell"></i>
-                            <span class="notif-badge d-none" id="notifBadgeCount">0</span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-0" style="width: 320px; max-height: 400px; overflow-y: auto;" id="notifDropdownList">
-                            <li class="p-3 border-bottom d-flex justify-content-between align-items-center bg-light">
-                                <span class="fw-bold small text-dark"><i class="bi bi-bell me-1"></i> Notificaciones</span>
-                                <button class="btn btn-link btn-sm text-decoration-none p-0 small" id="btnMarcarTodasLeidas">Marcar leídas</button>
-                            </li>
-                            <li id="notifItemsContainer">
-                                <div class="text-center py-4 text-muted small">Sin notificaciones.</div>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <!-- Widget Clima Navbar (OpenWeatherMap) -->
-                    <div class="d-flex align-items-center gap-1 px-2 py-1 rounded bg-white bg-opacity-10 text-white border border-light border-opacity-25" id="navWeatherPill" title="Clima en tiempo real (OpenWeatherMap)" style="font-size: 0.75rem; cursor: pointer;">
-                        <img id="navWeatherIcon" src="https://openweathermap.org/img/wn/01d.png" style="width: 20px; height: 20px;" alt="Clima">
-                        <span class="fw-bold" id="navWeatherTemp">--°C</span>
-                        <span class="text-white-50 d-none d-lg-inline" id="navWeatherCity">CDMX</span>
-                    </div>
-
-                    <!-- Usuario y Salida -->
-                    <div class="text-end d-none d-sm-block text-white">
-                        <div class="fw-semibold small lh-1" id="navUserName"><?php echo htmlspecialchars($userName); ?></div>
-                        <span class="badge bg-light text-dark border mt-1" style="font-size: 0.65rem;" id="navUserRoleDesc"><?php echo htmlspecialchars($userRole ?? ''); ?></span>
-                    </div>
-
-                    <a href="logout.php" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 text-white-50" id="btnLogout" title="Cerrar Sesión">
-                        <i class="bi bi-box-arrow-right"></i>
-                        <span class="d-none d-md-inline small">Salir</span>
-                    </a>
                 </div>
             </div>
-        </nav>
+        </header>
 
-        <!-- Barra de Pestañas Unificada (Clean Segmented Bar) -->
-        <div class="app-tabs-bar" id="appTabsBar">
-            <div class="container-fluid px-lg-4">
-                <div class="app-tabs-container" id="navTabsContainer">
-                    <!-- Dinámico por app.js -->
-                </div>
+        <aside class="offcanvas-lg offcanvas-start app-sidebar" id="appSidebar" tabindex="-1" aria-labelledby="appSidebarTitle">
+            <div class="app-sidebar-brand">
+                <span class="navbar-brand-logo"><i class="bi bi-wallet2" aria-hidden="true"></i></span>
+                <span id="appSidebarTitle">NóminaPay</span>
+                <button class="btn-close btn-close-white d-lg-none ms-auto" type="button" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Cerrar menú"></button>
             </div>
-        </div>
+            <div class="offcanvas-body">
+                <nav class="app-navigation" id="navTabsContainer" aria-label="Menú principal"></nav>
+            </div>
+        </aside>
 
-        <!-- Contenedor Principal de Vistas -->
-        <main class="container-fluid px-lg-4 py-4 flex-grow-1">
+        <main class="app-main" id="mainContent" tabindex="-1">
 
             <!-- =================================================
                  VISTAS PARA ADMINISTRACIÓN, RH Y AUDITORÍA
@@ -207,50 +194,49 @@ $userEmail  = $_SESSION['email'] ?? '';
                 <div class="admin-tab-pane" id="paneEmpleados">
                     <div class="page-header-simple">
                         <div>
-                            <h4><i class="bi bi-people text-primary"></i> Personal &amp; Expedientes</h4>
-                            <p>Directorio maestro de colaboradores, puestos, salarios base y cuentas bancarias.</p>
+                            <h1>Personal</h1>
+                            <p>Consulta el directorio y gestiona los expedientes de tu equipo.</p>
                         </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <input type="text" class="form-control form-control-sm" id="searchEmpleadoInput" placeholder="Buscar colaborador..." style="width: 200px;">
+                        <div class="page-actions">
                             <button class="btn btn-primary btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalNuevoEmpleado">
-                                <i class="bi bi-plus-lg"></i> <span>Nuevo Empleado</span>
+                                <i class="bi bi-plus-lg"></i> <span>Nuevo empleado</span>
                             </button>
                         </div>
                     </div>
 
                     <!-- Métricas Clave -->
-                    <div class="row g-3 mb-4">
-                        <div class="col-sm-6 col-lg-3">
+                    <div class="row g-3 mb-4 directory-stats">
+                        <div class="col-6 col-lg-3">
                             <div class="stat-card d-flex align-items-center justify-content-between">
                                 <div>
-                                    <div class="stat-label">Plantilla Total</div>
+                                    <div class="stat-label">Total de empleados</div>
                                     <div class="stat-value" id="kpiTotalEmpleados">0</div>
                                 </div>
                                 <div class="stat-icon primary"><i class="bi bi-people"></i></div>
                             </div>
                         </div>
-                        <div class="col-sm-6 col-lg-3">
+                        <div class="col-6 col-lg-3">
                             <div class="stat-card d-flex align-items-center justify-content-between">
                                 <div>
-                                    <div class="stat-label">Sueldo Diario Promedio</div>
+                                    <div class="stat-label">Sueldo diario promedio</div>
                                     <div class="stat-value" id="kpiSalarioPromedio">$0.00</div>
                                 </div>
                                 <div class="stat-icon success"><i class="bi bi-cash-stack"></i></div>
                             </div>
                         </div>
-                        <div class="col-sm-6 col-lg-3">
+                        <div class="col-6 col-lg-3">
                             <div class="stat-card d-flex align-items-center justify-content-between">
                                 <div>
-                                    <div class="stat-label">Incidencias Registradas</div>
+                                    <div class="stat-label">Incidencias registradas</div>
                                     <div class="stat-value" id="kpiIncidenciasPeriodo">0</div>
                                 </div>
                                 <div class="stat-icon warning"><i class="bi bi-clock-history"></i></div>
                             </div>
                         </div>
-                        <div class="col-sm-6 col-lg-3">
+                        <div class="col-6 col-lg-3">
                             <div class="stat-card d-flex align-items-center justify-content-between">
                                 <div>
-                                    <div class="stat-label">Estatus Nómina</div>
+                                    <div class="stat-label">Estado de la nómina</div>
                                     <div class="stat-value fs-5" id="kpiEstatusNomina">BORRADOR</div>
                                 </div>
                                 <div class="stat-icon info"><i class="bi bi-check-circle"></i></div>
@@ -260,16 +246,33 @@ $userEmail  = $_SESSION['email'] ?? '';
 
                     <!-- Tabla de Empleados -->
                     <div class="card card-modern">
+                        <div class="card-header-modern directory-header">
+                            <div>
+                                <h5>Directorio de empleados</h5>
+                                <p class="directory-count" id="employeeResultCount" aria-live="polite"></p>
+                            </div>
+                            <div class="directory-filters">
+                                <div class="directory-search">
+                                    <i class="bi bi-search" aria-hidden="true"></i>
+                                    <input type="search" class="form-control" id="searchEmpleadoInput" placeholder="Buscar empleado" aria-label="Buscar por nombre, puesto, RFC o departamento">
+                                </div>
+                                <select class="form-select" id="filterEmployeeStatus" aria-label="Filtrar por estado">
+                                    <option value="">Todos los estados</option>
+                                    <option value="ACTIVO">Activos</option>
+                                    <option value="INACTIVO">Inactivos</option>
+                                </select>
+                            </div>
+                        </div>
                         <div class="card-body p-0">
                             <div class="table-responsive">
                                 <table class="table table-custom table-hover">
                                     <thead>
                                         <tr>
                                             <th>Colaborador</th>
-                                            <th>Puesto &amp; Departamento</th>
+                                            <th>Puesto y departamento</th>
                                             <th>RFC / CURP</th>
-                                            <th>Salario Diario</th>
-                                            <th>Cuenta CLABE (18 dits)</th>
+                                            <th>Sueldo diario</th>
+                                            <th>Cuenta CLABE</th>
                                             <th>Estatus</th>
                                             <th class="text-end">Acciones</th>
                                         </tr>
@@ -287,18 +290,18 @@ $userEmail  = $_SESSION['email'] ?? '';
                 <div class="admin-tab-pane d-none" id="paneIncidencias">
                     <div class="page-header-simple">
                         <div>
-                            <h4><i class="bi bi-calendar-check text-primary"></i> Asistencias &amp; Incidencias</h4>
-                            <p>Marcajes de reloj checador (GPS / IP), horas extra, faltas, vacaciones e incapacidades.</p>
+                            <h1>Asistencias e incidencias</h1>
+                            <p>Revisa asistencias, horas extra y solicitudes del personal.</p>
                         </div>
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="page-actions">
                             <button class="btn btn-outline-secondary btn-sm" id="btnRecargarIncidencias" title="Actualizar asistencias">
                                 <i class="bi bi-arrow-clockwise"></i>
                             </button>
                             <button class="btn btn-outline-secondary btn-sm" id="btnVerResumenPeriodo">
-                                <i class="bi bi-bar-chart-steps"></i> Resumen Periodo
+                                <i class="bi bi-bar-chart-steps"></i> Resumen del periodo
                             </button>
                             <button class="btn btn-primary btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalNuevaIncidencia">
-                                <i class="bi bi-plus-lg"></i> Capturar Incidencia
+                                <i class="bi bi-plus-lg"></i> Registrar incidencia
                             </button>
                         </div>
                     </div>
@@ -360,53 +363,44 @@ $userEmail  = $_SESSION['email'] ?? '';
                 <div class="admin-tab-pane d-none" id="paneCalculo">
                     <div class="page-header-simple">
                         <div>
-                            <h4><i class="bi bi-calculator text-primary"></i> Cálculo de Nómina &amp; Pre-nómina</h4>
-                            <p>Procesamiento de reglas de negocio, deducciones fiscales (ISR, IMSS, Infonavit) y auditoría.</p>
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <button class="btn btn-primary btn-sm d-flex align-items-center gap-1" id="btnEjecutarCalculo">
-                                <i class="bi bi-cpu"></i> <span>Calcular &amp; Congelar</span>
-                            </button>
-                            <button class="btn btn-success btn-sm d-flex align-items-center gap-1" id="btnTimbrarNomina">
-                                <i class="bi bi-shield-check"></i> <span>Timbrar (CFDI)</span>
-                            </button>
-                            <button class="btn btn-purple btn-sm d-flex align-items-center gap-1 text-white" style="background:#7c3aed;" id="btnAbrirDispersion">
-                                <i class="bi bi-bank"></i> <span>Ir a Dispersión</span>
-                            </button>
+                            <h1>Nómina</h1>
+                            <p>Selecciona un periodo para revisar importes, calcular y timbrar recibos.</p>
                         </div>
                     </div>
 
-                    <!-- Barra de Periodo & Mini-Stepper Contextual -->
-                    <div class="card card-modern p-3 mb-4">
-                        <div class="row align-items-center g-3">
-                            <div class="col-md-4">
-                                <label class="small fw-semibold text-muted mb-1">Periodo Quincenal</label>
-                                <div class="d-flex gap-2">
-                                    <select class="form-select form-select-sm" id="selectPeriodoNomina">
-                                        <!-- Dinámico -->
-                                    </select>
-                                    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNuevoPeriodo" title="Nuevo Periodo">
-                                        <i class="bi bi-plus-lg"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="small fw-semibold text-muted mb-1">Estatus</label>
-                                <div>
+                    <div class="card card-modern mb-4">
+                        <div class="card-header-modern payroll-period-header">
+                            <div>
+                                <label class="form-label" for="selectPeriodoNomina">Periodo de nómina</label>
+                                <div class="d-flex align-items-center flex-wrap gap-2">
+                                    <select class="form-select" id="selectPeriodoNomina"></select>
                                     <span class="badge-status badge-borrador" id="badgeEstatusPeriodo">BORRADOR</span>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <!-- Mini-Stepper Contextual Limpio -->
-                                <div class="payroll-flow-bar">
-                                    <span class="payroll-flow-step completed"><span class="step-dot">1</span> Incidencias</span>
-                                    <i class="bi bi-chevron-right payroll-flow-arrow"></i>
-                                    <span class="payroll-flow-step" id="miniStepCalc"><span class="step-dot">2</span> Cálculo</span>
-                                    <i class="bi bi-chevron-right payroll-flow-arrow"></i>
-                                    <span class="payroll-flow-step" id="miniStepTimbre"><span class="step-dot">3</span> Timbrado</span>
-                                    <i class="bi bi-chevron-right payroll-flow-arrow"></i>
-                                    <span class="payroll-flow-step" id="miniStepDisp"><span class="step-dot">4</span> Pago SPEI</span>
-                                </div>
+                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalNuevoPeriodo">
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo periodo
+                            </button>
+                        </div>
+                        <div class="card-body payroll-period-body">
+                            <div class="payroll-flow-bar" aria-label="Etapas de la nómina">
+                                <span class="payroll-flow-step completed"><span class="step-dot">1</span> Incidencias</span>
+                                <i class="bi bi-chevron-right payroll-flow-arrow" aria-hidden="true"></i>
+                                <span class="payroll-flow-step" id="miniStepCalc"><span class="step-dot">2</span> Cálculo</span>
+                                <i class="bi bi-chevron-right payroll-flow-arrow" aria-hidden="true"></i>
+                                <span class="payroll-flow-step" id="miniStepTimbre"><span class="step-dot">3</span> Timbrado</span>
+                                <i class="bi bi-chevron-right payroll-flow-arrow" aria-hidden="true"></i>
+                                <span class="payroll-flow-step" id="miniStepDisp"><span class="step-dot">4</span> Pago SPEI</span>
+                            </div>
+                            <div class="payroll-actions">
+                                <button class="btn btn-primary btn-sm d-flex align-items-center gap-1" id="btnEjecutarCalculo">
+                                    <i class="bi bi-calculator"></i> <span>Calcular y congelar</span>
+                                </button>
+                                <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1" id="btnTimbrarNomina">
+                                    <i class="bi bi-shield-check"></i> <span>Timbrar recibos</span>
+                                </button>
+                                <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" id="btnAbrirDispersion">
+                                    <i class="bi bi-bank"></i> <span>Ir a dispersión</span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -439,7 +433,7 @@ $userEmail  = $_SESSION['email'] ?? '';
                     <!-- Tabla de Pre-nómina -->
                     <div class="card card-modern">
                         <div class="card-header-modern">
-                            <h5><i class="bi bi-table text-primary"></i> Pre-nómina Detallada &amp; Auditoría</h5>
+                            <h5><i class="bi bi-table text-primary"></i> Detalle de la nómina</h5>
                             <span class="text-muted small" id="lblDetalleCount">0 colaboradores</span>
                         </div>
                         <div class="card-body p-0">
@@ -474,10 +468,10 @@ $userEmail  = $_SESSION['email'] ?? '';
                 <div class="admin-tab-pane d-none" id="paneFacturacion">
                     <div class="page-header-simple">
                         <div>
-                            <h4><i class="bi bi-file-earmark-text text-primary"></i> Facturación Electrónica CFDI 4.0</h4>
+                            <h1>Facturación</h1>
                             <p>Emisión y timbrado oficial con el PAC ProFact (Web Service SOAP), control de folios y cancelación.</p>
                         </div>
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="page-actions">
                             <button class="btn btn-outline-info btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalProfactConfig">
                                 <i class="bi bi-gear"></i> <span>Configurar ProFact</span>
                             </button>
@@ -566,10 +560,10 @@ $userEmail  = $_SESSION['email'] ?? '';
                 <div class="admin-tab-pane d-none" id="paneDispersion">
                     <div class="page-header-simple">
                         <div>
-                            <h4><i class="bi bi-bank text-primary"></i> Dispersión Bancaria &amp; SPEI</h4>
+                            <h1>Dispersión bancaria</h1>
                             <p>Generación de archivos de layout estructurado y transferencias masivas a cuentas CLABE.</p>
                         </div>
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="page-actions">
                             <select class="form-select form-select-sm" id="selectConvenioBanco" style="width: 160px;">
                                 <option value="UNIVERSAL">Layout Universal SPEI</option>
                                 <option value="BBVA">Layout BBVA</option>
@@ -620,7 +614,7 @@ $userEmail  = $_SESSION['email'] ?? '';
                 <div class="admin-tab-pane d-none" id="paneNotificaciones">
                     <div class="page-header-simple">
                         <div>
-                            <h4><i class="bi bi-bell text-primary"></i> Notificaciones &amp; Comunicados</h4>
+                            <h1>Comunicados</h1>
                             <p>Difusión masiva de eventos, publicación de recibos y alertas al portal del trabajador.</p>
                         </div>
                     </div>
@@ -688,10 +682,10 @@ $userEmail  = $_SESSION['email'] ?? '';
                 <div class="admin-tab-pane d-none" id="paneAuditoria">
                     <div class="page-header-simple">
                         <div>
-                            <h4><i class="bi bi-shield-check text-primary"></i> Auditoría &amp; Parámetros Fiscales</h4>
+                            <h1>Auditoría y reglas fiscales</h1>
                             <p>Trazabilidad inmutable de cambios (Audit Trail) y configuración de tablas fiscales vigentes.</p>
                         </div>
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="page-actions">
                             <button class="btn btn-outline-secondary btn-sm" id="btnRecargarLogs" title="Actualizar bitácora">
                                 <i class="bi bi-arrow-clockwise"></i>
                             </button>
@@ -798,7 +792,7 @@ $userEmail  = $_SESSION['email'] ?? '';
                 <div class="admin-tab-pane d-none" id="paneGraphQL">
                     <div class="page-header-simple">
                         <div>
-                            <h4><i class="bi bi-cpu text-primary"></i> GraphQL Gateway &amp; Message Broker</h4>
+                            <h1>GraphQL y eventos</h1>
                             <p>Orquestador federado de subgrafos (Páginas 7 y 8) y visualizador de eventos asíncronos.</p>
                         </div>
                     </div>
@@ -843,247 +837,373 @@ $userEmail  = $_SESSION['email'] ?? '';
                     </div>
                 </div>
 
+                <!-- PANE 9: HEALTH STATUS DASHBOARD (SOLO ADMIN - MICROSERVICIO INDEPENDIENTE) -->
+                <div class="admin-tab-pane d-none" id="paneHealthStatus">
+                    <div class="page-header-simple d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <h1>Estado de los servicios</h1>
+                            <p class="mb-0">Monitoreo en tiempo real de servicios (UP/DOWN), conteo de requests, latencia y tiempo total desde el microservicio independiente (<code>:3001</code>).</p>
+                        </div>
+                        <div class="page-actions">
+                            <span class="badge bg-secondary font-monospace" id="healthServiceStatusBadge">VERIFICANDO...</span>
+                            <button class="btn btn-sm btn-outline-primary" id="btnRetryHealthEmbed">
+                                <i class="bi bi-arrow-clockwise"></i> Reconectar
+                            </button>
+                            <a href="http://localhost:3001" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" id="btnOpenHealthExternal">
+                                <i class="bi bi-box-arrow-up-right"></i> Abrir en nueva pestaña
+                            </a>
+                        </div>
+                    </div>
+
+                    <div id="healthOfflineAlert" class="card card-modern border-warning p-4 d-none">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="text-warning fs-2"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                            <div>
+                                <h5 class="fw-bold mb-1">Microservicio Health Dashboard no disponible</h5>
+                                <p class="text-muted small mb-2">Este panel se ejecuta en un servicio independiente (Node.js en el puerto <code>3001</code>). Inicia el microservicio para ver el estado de cada servicio, requests, latencia y gráficas.</p>
+                                <pre class="bg-dark text-info p-2 rounded small mb-3">cd health-dashboard &amp;&amp; node server.js</pre>
+                                <button class="btn btn-sm btn-primary" id="btnRetryHealthOffline">
+                                    <i class="bi bi-arrow-clockwise"></i> Reintentar conexión
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="healthFrameWrapper" class="card card-modern overflow-hidden border-0 shadow-sm">
+                        <iframe id="healthDashboardFrame" title="Health Status Dashboard" style="width: 100%; height: 82vh; min-height: 680px; border: 0; background: #0f172a;"></iframe>
+                    </div>
+                </div>
+
+                <section class="admin-tab-pane d-none" id="panePruebaPeticiones">
+                    <div class="page-header-simple">
+                        <div>
+                            <h1>Pruebas de peticiones</h1>
+                            <p>Envía un lote de peticiones de prueba y observa cuáles esperan, se ejecutan o terminan.</p>
+                        </div>
+                    </div>
+
+                    <div class="card card-modern mb-4">
+                        <div class="card-header-modern"><h5>Configurar lote</h5></div>
+                        <form class="card-body" id="requestLabForm">
+                            <fieldset id="requestLabOptions">
+                                <legend class="visually-hidden">Parámetros de la prueba</legend>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label" for="requestLabCount">Número de peticiones</label>
+                                        <input class="form-control" id="requestLabCount" type="number" min="1" max="24" value="9" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label" for="requestLabLimit">Peticiones simultáneas</label>
+                                        <select class="form-select" id="requestLabLimit">
+                                            <option value="1">1 a la vez (secuencial)</option>
+                                            <option value="2">2 a la vez</option>
+                                            <option value="3" selected>3 a la vez</option>
+                                            <option value="4">4 a la vez</option>
+                                            <option value="5">5 a la vez</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label" for="requestLabDelay">Demora máxima por petición</label>
+                                        <select class="form-select" id="requestLabDelay">
+                                            <option value="300">300 ms</option>
+                                            <option value="800" selected>800 ms</option>
+                                            <option value="1500">1.5 s</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-check mt-3">
+                                    <input class="form-check-input" type="checkbox" id="requestLabErrors">
+                                    <label class="form-check-label" for="requestLabErrors">Simular un fallo cada tres peticiones</label>
+                                </div>
+                                <button class="btn btn-primary mt-3" type="submit">Ejecutar prueba</button>
+                            </fieldset>
+                        </form>
+                    </div>
+
+                    <div class="card card-modern">
+                        <div class="card-header-modern"><h5>Resultados</h5></div>
+                        <div class="card-body">
+                            <p class="text-muted mb-0" id="requestLabStatus" role="status">Ejecuta una prueba para ver los tiempos y resultados.</p>
+                            <div class="d-none" id="requestLabProgressPanel">
+                                <progress class="request-lab-progress" id="requestLabProgress" value="0" max="1" aria-label="Peticiones terminadas"></progress>
+                                <dl class="request-lab-summary mb-0">
+                                    <div><dt>En cola</dt><dd id="requestLabQueued">0</dd></div>
+                                    <div><dt>En curso</dt><dd id="requestLabRunning">0</dd></div>
+                                    <div><dt>Completadas</dt><dd id="requestLabSucceeded">0</dd></div>
+                                    <div><dt>Con error</dt><dd id="requestLabFailed">0</dd></div>
+                                    <div><dt>Total transcurrido</dt><dd id="requestLabTotal">—</dd></div>
+                                </dl>
+                            </div>
+                        </div>
+                        <div class="table-responsive d-none" id="requestLabTable">
+                            <table class="table table-custom">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Petición</th>
+                                        <th scope="col">Estado</th>
+                                        <th scope="col">Espera en cola</th>
+                                        <th scope="col">Tiempo de respuesta</th>
+                                        <th scope="col">Resultado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="requestLabRows"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
             </div>
 
             <!-- =================================================
                  VISTAS PARA EMPLEADO (Portal de Autoconsulta)
                  ================================================= -->
             <div id="viewEmpleado" class="d-none">
-
-                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-                    <div>
-                        <h4 class="fw-bold mb-0">Hola, <span id="empNombreSaludo">Colaborador</span> 👋</h4>
-                        <p class="text-muted small mb-0">Tu portal de autoconsulta, checador digital y recibos de nómina.</p>
+                <section class="employee-pane d-none" id="paneMiAsistencia">
+                    <div class="page-header-simple">
+                        <div>
+                            <h1>Hola, <span id="empNombreSaludo">colaborador</span></h1>
+                            <p>Registra tu asistencia y revisa tus solicitudes.</p>
+                        </div>
+                        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalSolicitudIncidencia">
+                            <i class="bi bi-calendar-plus" aria-hidden="true"></i> Solicitar vacaciones o permiso
+                        </button>
                     </div>
-                    <span class="badge bg-primary px-3 py-2"><i class="bi bi-shield-check"></i> Perfil Verificado</span>
-                </div>
+                    <div class="row g-4">
+                        <div class="col-xl-4">
+                            <div class="clock-display-card">
+                                <div class="small text-uppercase text-info mb-1"><i class="bi bi-geo-alt"></i> Checador Digital</div>
+                                <div class="digital-time" id="liveClockDisplay">12:00:00</div>
+                                <div class="digital-date" id="liveDateDisplay">Lunes, 01 de Octubre de 2026</div>
 
-                <!-- Tarjeta de Clima en Vivo (OpenWeatherMap API) -->
-                <div class="card weather-card-emp mb-4 shadow-sm border-0">
-                    <div class="card-body p-4">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge bg-white bg-opacity-25 text-white border-0 px-2 py-1 small">
-                                    <i class="bi bi-cloud-sun me-1"></i> OpenWeatherMap
-                                </span>
-                                <span class="badge bg-success bg-opacity-75 text-white border-0 px-2 py-1 small" id="weatherBadgeStatus">
-                                    <i class="bi bi-broadcast me-1"></i> En vivo
-                                </span>
-                                <span class="text-white-50 small d-none d-md-inline" id="weatherSubtitleFuente">Condiciones meteorológicas en tiempo real</span>
-                            </div>
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <div class="input-group input-group-sm" style="max-width: 250px;">
-                                    <span class="input-group-text bg-white bg-opacity-20 text-white border-0"><i class="bi bi-geo-alt"></i></span>
-                                    <select class="form-select form-select-sm bg-white bg-opacity-20 text-white border-0" id="weatherCitySelect" style="cursor: pointer;">
-                                        <option value="Ciudad de México" class="text-dark" selected>Ciudad de México</option>
-                                        <option value="Guadalajara" class="text-dark">Guadalajara</option>
-                                        <option value="Monterrey" class="text-dark">Monterrey</option>
-                                        <option value="Puebla" class="text-dark">Puebla</option>
-                                        <option value="Querétaro" class="text-dark">Querétaro</option>
-                                        <option value="Cancún" class="text-dark">Cancún</option>
-                                        <option value="Tijuana" class="text-dark">Tijuana</option>
-                                        <option value="custom" class="text-dark">🔍 Otra ciudad...</option>
-                                    </select>
-                                </div>
-                                <button class="btn btn-sm btn-light bg-opacity-25 text-white border-0" id="btnWeatherGps" title="Detectar clima con mi ubicación GPS">
-                                    <i class="bi bi-crosshair"></i> <span class="d-none d-sm-inline">Mi Ubicación GPS</span>
-                                </button>
-                                <button class="btn btn-sm btn-light bg-opacity-25 text-white border-0" id="btnWeatherRefresh" title="Actualizar datos del clima">
-                                    <i class="bi bi-arrow-clockwise"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="row align-items-center g-3">
-                            <div class="col-md-5 d-flex align-items-center gap-3">
-                                <div class="weather-icon-wrapper p-2 rounded-circle d-flex align-items-center justify-content-center" style="width: 76px; height: 76px;">
-                                    <img id="weatherIconImg" src="https://openweathermap.org/img/wn/01d@2x.png" alt="Clima" style="width: 64px; height: 64px;">
-                                </div>
-                                <div>
-                                    <div class="d-flex align-items-baseline gap-2">
-                                        <h1 class="display-5 fw-bold mb-0 text-white" id="weatherTempDisplay">--°C</h1>
-                                        <span class="text-white-50 fs-6" id="weatherCityDisplay">Ciudad de México, MX</span>
+                                <div class="d-flex justify-content-center gap-3 mb-2">
+                                    <div class="form-check form-check-inline text-white small">
+                                        <input class="form-check-input" type="radio" name="modalidadRadio" id="radioPresencial" value="PRESENCIAL" checked>
+                                        <label class="form-check-label" for="radioPresencial">Presencial</label>
                                     </div>
-                                    <p class="mb-0 text-white fw-semibold text-capitalize small" id="weatherDescDisplay">Cargando estado del tiempo...</p>
-                                </div>
-                            </div>
-
-                            <div class="col-md-7">
-                                <div class="row g-2 text-center text-sm-start">
-                                    <div class="col-6 col-sm-3">
-                                        <div class="weather-metric-box">
-                                            <div class="text-white-50 small" style="font-size: 0.72rem;"><i class="bi bi-thermometer-half text-warning"></i> Sensación</div>
-                                            <div class="text-white fw-bold" id="weatherFeelsDisplay">--°C</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-6 col-sm-3">
-                                        <div class="weather-metric-box">
-                                            <div class="text-white-50 small" style="font-size: 0.72rem;"><i class="bi bi-droplet text-info"></i> Humedad</div>
-                                            <div class="text-white fw-bold" id="weatherHumidityDisplay">--%</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-6 col-sm-3">
-                                        <div class="weather-metric-box">
-                                            <div class="text-white-50 small" style="font-size: 0.72rem;"><i class="bi bi-wind text-light"></i> Viento</div>
-                                            <div class="text-white fw-bold" id="weatherWindDisplay">-- km/h</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-6 col-sm-3">
-                                        <div class="weather-metric-box">
-                                            <div class="text-white-50 small" style="font-size: 0.72rem;"><i class="bi bi-arrows-expand text-success"></i> Min / Max</div>
-                                            <div class="text-white fw-bold" id="weatherMinMaxDisplay">--° / --°</div>
-                                        </div>
+                                    <div class="form-check form-check-inline text-white small">
+                                        <input class="form-check-input" type="radio" name="modalidadRadio" id="radioTeletrabajo" value="TELETRABAJO">
+                                        <label class="form-check-label" for="radioTeletrabajo">Teletrabajo</label>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="row g-4">
-                    <!-- Columna Izquierda: Checador Digital & Perfil -->
-                    <div class="col-lg-5">
-                        <div class="clock-display-card mb-4">
-                            <div class="small text-uppercase text-info mb-1"><i class="bi bi-geo-alt"></i> Checador Digital</div>
-                            <div class="digital-time" id="liveClockDisplay">12:00:00</div>
-                            <div class="digital-date" id="liveDateDisplay">Lunes, 01 de Octubre de 2026</div>
-
-                            <div class="d-flex justify-content-center gap-3 mb-2">
-                                <div class="form-check form-check-inline text-white small">
-                                    <input class="form-check-input" type="radio" name="modalidadRadio" id="radioPresencial" value="PRESENCIAL" checked>
-                                    <label class="form-check-label" for="radioPresencial">Presencial</label>
-                                </div>
-                                <div class="form-check form-check-inline text-white small">
-                                    <input class="form-check-input" type="radio" name="modalidadRadio" id="radioTeletrabajo" value="TELETRABAJO">
-                                    <label class="form-check-label" for="radioTeletrabajo">Teletrabajo</label>
-                                </div>
-                            </div>
-
-                            <div class="mb-3">
-                                <button class="btn btn-sm btn-outline-light border-opacity-25" type="button" id="btnCapturarGps">
-                                    <i class="bi bi-crosshair"></i> <span id="lblGpsStatus">Ubicación GPS</span>
-                                </button>
-                            </div>
-
-                            <button class="btn btn-clock-in" id="btnMarcarAsistencia">
-                                <i class="bi bi-fingerprint fs-4"></i>
-                                <span>Marcar Asistencia</span>
-                            </button>
-
-                            <div class="mt-2 text-white-50 small" style="font-size: 0.75rem;" id="clockFeedback">
-                                Registro con sello de tiempo y geolocalización.
-                            </div>
-                        </div>
-
-                        <!-- Tarjeta Expediente & Vacaciones -->
-                        <div class="card card-modern">
-                            <div class="card-header-modern">
-                                <h5><i class="bi bi-person-vcard text-primary"></i> Mi Expediente</h5>
-                            </div>
-                            <div class="card-body">
-                                <ul class="list-group list-group-flush small">
-                                    <li class="list-group-item d-flex justify-content-between px-0">
-                                        <span class="text-muted">Puesto:</span> <strong id="empPuesto">-</strong>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between px-0">
-                                        <span class="text-muted">Departamento:</span> <strong id="empDepto">-</strong>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between px-0">
-                                        <span class="text-muted">RFC:</span> <span class="font-monospace text-dark fw-bold" id="empRfc">-</span>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between px-0">
-                                        <span class="text-muted">CURP:</span> <span class="font-monospace text-dark" id="empCurp">-</span>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between px-0">
-                                        <span class="text-muted">Contrato:</span> <strong id="empContrato">INDETERMINADO</strong>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between px-0">
-                                        <span class="text-muted">Cuenta CLABE:</span> <span class="font-monospace text-primary fw-bold" id="empClabe">-</span>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between px-0">
-                                        <span class="text-muted">Salario Diario:</span> <strong class="text-success" id="empSalarioDiario">$0.00</strong>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between px-0 bg-light rounded p-2 mt-2">
-                                        <span class="text-muted"><i class="bi bi-sun text-warning me-1"></i> Vacaciones Disponibles (LFT):</span>
-                                        <strong class="text-primary" id="empVacacionesDisponibles">12 días</strong>
-                                    </li>
-                                </ul>
-
-                                <div class="mt-3 d-flex flex-column gap-2">
-                                    <button class="btn btn-outline-success btn-sm" id="btnDescargarMiConstancia">
-                                        <i class="bi bi-award"></i> Descargar Constancia Laboral
-                                    </button>
-                                    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalSolicitudIncidencia">
-                                        <i class="bi bi-calendar-plus"></i> Solicitar Vacaciones o Permiso
+                                <div class="mb-3">
+                                    <button class="btn btn-sm btn-outline-light border-opacity-25" type="button" id="btnCapturarGps">
+                                        <i class="bi bi-crosshair"></i> <span id="lblGpsStatus">Ubicación GPS</span>
                                     </button>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
 
-                    <!-- Columna Derecha: Recibos e Incidencias -->
-                    <div class="col-lg-7">
-                        <div class="card card-modern mb-4">
-                            <div class="card-header-modern">
-                                <h5><i class="bi bi-file-earmark-pdf text-primary"></i> Mis Recibos de Nómina (CFDI 4.0)</h5>
-                            </div>
-                            <div class="card-body p-0">
-                                <div class="table-responsive">
-                                    <table class="table table-custom table-hover">
-                                        <thead>
-                                            <tr>
-                                                <th>Periodo</th>
-                                                <th>Percepciones</th>
-                                                <th>Deducciones</th>
-                                                <th>Neto a Recibir</th>
-                                                <th>Folio Fiscal</th>
-                                                <th class="text-end">Comprobante</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="tablaMisRecibosBody">
-                                            <!-- Dinámico -->
-                                        </tbody>
-                                    </table>
+                                <button class="btn btn-clock-in" id="btnMarcarAsistencia">
+                                    <i class="bi bi-fingerprint fs-4"></i>
+                                    <span>Marcar Asistencia</span>
+                                </button>
+
+                                <div class="mt-2 text-white-50 small" style="font-size: 0.75rem;" id="clockFeedback">
+                                    Registro con sello de tiempo y geolocalización.
                                 </div>
                             </div>
                         </div>
-
-                        <div class="card card-modern">
-                            <div class="card-header-modern">
-                                <h5><i class="bi bi-clock-history text-primary"></i> Mi Historial de Asistencias &amp; Solicitudes</h5>
-                            </div>
-                            <div class="card-body p-0">
-                                <div class="table-responsive">
-                                    <table class="table table-custom table-hover">
-                                        <thead>
-                                            <tr>
-                                                <th>Fecha</th>
-                                                <th>Tipo</th>
-                                                <th>Modalidad</th>
-                                                <th>Detalle</th>
-                                                <th>Estatus</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="tablaMisIncidenciasBody">
-                                            <!-- Dinámico -->
-                                        </tbody>
-                                    </table>
+                        <div class="col-xl-8">
+                            <div class="card card-modern">
+                                <div class="card-header-modern">
+                                    <h5><i class="bi bi-clock-history text-primary"></i> Registro de asistencias y solicitudes</h5>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-custom table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Fecha</th>
+                                                    <th>Tipo</th>
+                                                    <th>Modalidad</th>
+                                                    <th>Detalle</th>
+                                                    <th>Estatus</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tablaMisIncidenciasBody">
+                                                <!-- Dinámico -->
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </section>
 
+                <section class="employee-pane d-none" id="paneMisRecibos">
+                    <div class="page-header-simple">
+                        <div>
+                            <h1>Mis recibos</h1>
+                            <p>Consulta los comprobantes de nómina de tus últimos periodos.</p>
+                        </div>
+                    </div>
+                    <div class="card card-modern mb-4">
+                        <div class="card-header-modern">
+                            <h5><i class="bi bi-file-earmark-pdf text-primary"></i> Recibos de nómina</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-custom table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Periodo</th>
+                                            <th>Percepciones</th>
+                                            <th>Deducciones</th>
+                                            <th>Neto a Recibir</th>
+                                            <th>Folio Fiscal</th>
+                                            <th class="text-end">Comprobante</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tablaMisRecibosBody">
+                                        <!-- Dinámico -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="employee-pane d-none" id="paneMiExpediente">
+                    <div class="page-header-simple">
+                        <div>
+                            <h1>Mi expediente</h1>
+                            <p>Consulta tus datos laborales y descarga tu constancia.</p>
+                        </div>
+                    </div>
+                    <div class="card card-modern">
+                        <div class="card-header-modern">
+                            <h5><i class="bi bi-person-vcard text-primary"></i> Datos laborales</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush small">
+                                <li class="list-group-item d-flex justify-content-between px-0">
+                                    <span class="text-muted">Puesto:</span> <strong id="empPuesto">-</strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between px-0">
+                                    <span class="text-muted">Departamento:</span> <strong id="empDepto">-</strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between px-0">
+                                    <span class="text-muted">RFC:</span> <span class="font-monospace text-dark fw-bold" id="empRfc">-</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between px-0">
+                                    <span class="text-muted">CURP:</span> <span class="font-monospace text-dark" id="empCurp">-</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between px-0">
+                                    <span class="text-muted">Contrato:</span> <strong id="empContrato">INDETERMINADO</strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between px-0">
+                                    <span class="text-muted">Cuenta CLABE:</span> <span class="font-monospace text-primary fw-bold" id="empClabe">-</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between px-0">
+                                    <span class="text-muted">Salario Diario:</span> <strong class="text-success" id="empSalarioDiario">$0.00</strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between px-0 bg-light rounded p-2 mt-2">
+                                    <span class="text-muted"><i class="bi bi-sun text-warning me-1"></i> Vacaciones Disponibles (LFT):</span>
+                                    <strong class="text-primary" id="empVacacionesDisponibles">12 días</strong>
+                                </li>
+                            </ul>
+
+                            <div class="mt-3 d-flex flex-column gap-2">
+                                <button class="btn btn-outline-success btn-sm" id="btnDescargarMiConstancia">
+                                    <i class="bi bi-award"></i> Descargar Constancia Laboral
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="employee-pane d-none" id="paneMiClima">
+                    <div class="page-header-simple">
+                        <div>
+                            <h1>Clima</h1>
+                            <p>Consulta las condiciones del tiempo por ciudad.</p>
+                        </div>
+                    </div>
+                    <div class="card weather-card-emp mb-4 shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-white bg-opacity-25 text-white border-0 px-2 py-1 small">
+                                        <i class="bi bi-cloud-sun me-1"></i> OpenWeatherMap
+                                    </span>
+                                    <span class="badge bg-success bg-opacity-75 text-white border-0 px-2 py-1 small" id="weatherBadgeStatus">
+                                        <i class="bi bi-broadcast me-1"></i> En vivo
+                                    </span>
+                                    <span class="text-white-50 small d-none d-md-inline" id="weatherSubtitleFuente">Condiciones meteorológicas en tiempo real</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <div class="input-group input-group-sm" style="max-width: 250px;">
+                                        <span class="input-group-text bg-white bg-opacity-20 text-white border-0"><i class="bi bi-geo-alt"></i></span>
+                                        <select class="form-select form-select-sm bg-white bg-opacity-20 text-white border-0" id="weatherCitySelect" aria-label="Ciudad para la consulta del clima" style="cursor: pointer;">
+                                            <option value="Ciudad de México" class="text-dark" selected>Ciudad de México</option>
+                                            <option value="Guadalajara" class="text-dark">Guadalajara</option>
+                                            <option value="Monterrey" class="text-dark">Monterrey</option>
+                                            <option value="Puebla" class="text-dark">Puebla</option>
+                                            <option value="Querétaro" class="text-dark">Querétaro</option>
+                                            <option value="Cancún" class="text-dark">Cancún</option>
+                                            <option value="Tijuana" class="text-dark">Tijuana</option>
+                                            <option value="custom" class="text-dark">🔍 Otra ciudad...</option>
+                                        </select>
+                                    </div>
+                                    <button class="btn btn-sm btn-light bg-opacity-25 text-white border-0" id="btnWeatherGps" title="Detectar clima con mi ubicación GPS">
+                                        <i class="bi bi-crosshair"></i> <span class="d-none d-sm-inline">Mi Ubicación GPS</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-light bg-opacity-25 text-white border-0" id="btnWeatherRefresh" title="Actualizar datos del clima">
+                                        <i class="bi bi-arrow-clockwise"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="row align-items-center g-3">
+                                <div class="col-md-5 d-flex align-items-center gap-3">
+                                    <div class="weather-icon-wrapper p-2 rounded-circle d-flex align-items-center justify-content-center" style="width: 76px; height: 76px;">
+                                        <img id="weatherIconImg" src="https://openweathermap.org/img/wn/01d@2x.png" alt="Clima" style="width: 64px; height: 64px;">
+                                    </div>
+                                    <div>
+                                        <div class="d-flex align-items-baseline gap-2">
+                                            <span class="display-5 fw-bold mb-0 text-white" id="weatherTempDisplay">--°C</span>
+                                            <span class="text-white-50 fs-6" id="weatherCityDisplay">Ciudad de México, MX</span>
+                                        </div>
+                                        <p class="mb-0 text-white fw-semibold text-capitalize small" id="weatherDescDisplay">Cargando estado del tiempo...</p>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-7">
+                                    <div class="row g-2 text-center text-sm-start">
+                                        <div class="col-6 col-sm-3">
+                                            <div class="weather-metric-box">
+                                                <div class="text-white-50 small" style="font-size: 0.72rem;"><i class="bi bi-thermometer-half text-warning"></i> Sensación</div>
+                                                <div class="text-white fw-bold" id="weatherFeelsDisplay">--°C</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3">
+                                            <div class="weather-metric-box">
+                                                <div class="text-white-50 small" style="font-size: 0.72rem;"><i class="bi bi-droplet text-info"></i> Humedad</div>
+                                                <div class="text-white fw-bold" id="weatherHumidityDisplay">--%</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3">
+                                            <div class="weather-metric-box">
+                                                <div class="text-white-50 small" style="font-size: 0.72rem;"><i class="bi bi-wind text-light"></i> Viento</div>
+                                                <div class="text-white fw-bold" id="weatherWindDisplay">-- km/h</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3">
+                                            <div class="weather-metric-box">
+                                                <div class="text-white-50 small" style="font-size: 0.72rem;"><i class="bi bi-arrows-expand text-success"></i> Min / Max</div>
+                                                <div class="text-white fw-bold" id="weatherMinMaxDisplay">--° / --°</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
 
         </main>
 
-        <!-- Footer -->
-        <footer class="mt-auto py-3 bg-white border-top text-center text-muted small">
-            <div class="container">
-                <span>&copy; 2026 <strong>Sistema de Nóminas y Gestión de Personal</strong>. LFT &amp; SAT CFDI 4.0.</span>
-            </div>
-        </footer>
     </div>
 
     <!-- =====================================================
@@ -2113,5 +2233,6 @@ $userEmail  = $_SESSION['email'] ?? '';
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Cliente Frontend SPA JS -->
     <script src="js/app.js?v=<?php echo time(); ?>"></script>
+    <script src="js/request-lab.js?v=<?php echo filemtime(__DIR__ . '/js/request-lab.js'); ?>" type="module"></script>
 </body>
 </html>

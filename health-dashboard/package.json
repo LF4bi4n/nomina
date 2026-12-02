@@ -1,0 +1,12 @@
+{
+  "name": "nomina-health-dashboard",
+  "version": "1.0.0",
+  "description": "Standalone Health Status & Metrics Dashboard microservice for Sistema de Nóminas",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

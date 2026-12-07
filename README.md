@@ -138,6 +138,10 @@ nomina/
 
 ---
 
+## Reportes y documentación de la API
+
+Descarga reportes PDF desde **Nómina**, **Asistencias** y **Facturación**. La [documentación de la API HTTP](GUIA_COMPLETA_SISTEMA.md#6-documentación-de-la-api-http) incluye métodos, rutas, parámetros y ejemplos de descarga.
+
 ##  Credenciales de Acceso Demo
 
 | Rol | Correo Electrónico | Contraseña | Permisos |

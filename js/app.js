@@ -216,6 +216,13 @@ function setupEventListeners() {
         });
     }
 
+    document.getElementById('btnReporteNomina')?.addEventListener('click', () => {
+        if (selectPeriodoNomina?.value) {
+            const params = new URLSearchParams({ tipo: 'nomina', nomina_id: selectPeriodoNomina.value });
+            window.location.assign(`api/reportes.php?${params}`);
+        }
+    });
+
     // 10. Formulario Nuevo Periodo
     const formNuevoPeriodo = document.getElementById('formNuevoPeriodo');
     if (formNuevoPeriodo) {
@@ -1487,6 +1494,7 @@ function renderPeriodosSelect(periodos, currentId) {
             ${escapeHtml(p.periodo)} (${p.fecha_inicio} al ${p.fecha_fin}) [${p.estatus}]
         </option>
     `).join('');
+    document.getElementById('btnReporteNomina').disabled = !select.value;
 }
 
 /**

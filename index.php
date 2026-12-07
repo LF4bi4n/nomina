@@ -300,6 +300,9 @@ $userEmail  = $_SESSION['email'] ?? '';
                             <button class="btn btn-outline-secondary btn-sm" id="btnVerResumenPeriodo">
                                 <i class="bi bi-bar-chart-steps"></i> Resumen del periodo
                             </button>
+                            <a class="btn btn-outline-secondary btn-sm" href="api/reportes.php?tipo=incidencias">
+                                <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Descargar PDF
+                            </a>
                             <button class="btn btn-primary btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalNuevaIncidencia">
                                 <i class="bi bi-plus-lg"></i> Registrar incidencia
                             </button>
@@ -365,6 +368,11 @@ $userEmail  = $_SESSION['email'] ?? '';
                         <div>
                             <h1>Nómina</h1>
                             <p>Selecciona un periodo para revisar importes, calcular y timbrar recibos.</p>
+                        </div>
+                        <div class="page-actions">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnReporteNomina" disabled>
+                                <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Descargar PDF del periodo
+                            </button>
                         </div>
                     </div>
 
@@ -478,6 +486,9 @@ $userEmail  = $_SESSION['email'] ?? '';
                             <button class="btn btn-outline-secondary btn-sm" id="btnRecargarFacturas" title="Actualizar facturas">
                                 <i class="bi bi-arrow-clockwise"></i>
                             </button>
+                            <a class="btn btn-outline-secondary btn-sm" href="api/reportes.php?tipo=facturacion">
+                                <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Descargar PDF
+                            </a>
                             <button class="btn btn-primary btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalNuevaFactura">
                                 <i class="bi bi-plus-lg"></i> <span>Nueva Factura</span>
                             </button>
